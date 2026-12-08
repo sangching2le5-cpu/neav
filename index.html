@@ -1,0 +1,3963 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Nouveau Taxi ! 1 - Formulation de Questions</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & THEME (Pastel Blue, White, Soft Lavender)
+           ========================================================================== */
+        :root {
+            --bg-main: #f4f7fb;
+            --bg-card: #ffffff;
+            --bg-sidebar: #eef2ff;
+            --primary: #4f46e5;       /* Indigo / Soft Lavender Deep */
+            --primary-light: #e0e7ff;
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;     /* Pastel Blue Accent */
+            --secondary-light: #e0f2fe;
+            --lavender: #9333ea;
+            --lavender-light: #f3e8ff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --error: #ef4444;
+            --error-bg: #fee2e2;
+            --warning: #f59e0b;
+            --warning-bg: #fef3c7;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --sidebar-width: 290px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           SIDEBAR NAVIGATION
+           ========================================================================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, width 0.3s ease;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-header span {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: block;
+            font-weight: 400;
+        }
+
+        .btn-close-sidebar {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-section {
+            padding: 16px 16px 8px;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 8px;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-badge {
+            font-size: 0.75rem;
+            padding: 2px 7px;
+            border-radius: 12px;
+            background-color: rgba(0,0,0,0.08);
+            font-weight: 600;
+        }
+
+        .nav-item.active .nav-badge {
+            background-color: rgba(255,255,255,0.25);
+            color: white;
+        }
+
+        .nav-item.disabled-lesson {
+            opacity: 0.6;
+            font-style: italic;
+        }
+
+        /* ==========================================================================
+           MAIN CONTENT AREA
+           ========================================================================== */
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .main-wrapper.expanded {
+            margin-left: 0;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-toggle-sidebar {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn-toggle-sidebar:hover {
+            background-color: #c7d2fe;
+        }
+
+        .mode-switcher {
+            display: flex;
+            background-color: var(--bg-main);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover {
+            color: var(--text-main);
+        }
+
+        .mode-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Content Container */
+        .container {
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px;
+            flex: 1;
+        }
+
+        /* Header Banner */
+        .view-header {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .view-title h2 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .view-title p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        .btn-secondary {
+            background-color: var(--secondary-light);
+            color: #0369a1;
+        }
+        .btn-secondary:hover { background-color: #bae6fd; }
+
+        .btn-lavender {
+            background-color: var(--lavender-light);
+            color: var(--lavender);
+        }
+        .btn-lavender:hover { background-color: #e9d5ff; }
+
+        .btn-outline {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-outline:hover { background-color: var(--bg-main); }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* ==========================================================================
+           STATS DASHBOARD
+           ========================================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-value.success { color: var(--success); }
+        .stat-value.error { color: var(--error); }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: var(--bg-main);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            transition: width 0.4s ease;
+        }
+
+        /* ==========================================================================
+           EXERCISE CARDS & FRENCH TYPOGRAPHY
+           ========================================================================== */
+        .exercise-group-header {
+            background-color: var(--secondary-light);
+            border-left: 4px solid var(--secondary);
+            padding: 14px 18px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin: 28px 0 16px;
+        }
+
+        .exercise-group-header h3 {
+            font-size: 1.05rem;
+            color: #0369a1;
+            margin-bottom: 4px;
+        }
+
+        .exercise-group-header .consigne {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .exercise-group-header .exemple {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-style: italic;
+            background: rgba(255,255,255,0.7);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+        }
+
+        .question-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .question-card.status-correct {
+            border-color: var(--success);
+            border-width: 2px;
+        }
+
+        .question-card.status-incorrect {
+            border-color: var(--error);
+            border-width: 2px;
+        }
+
+        .q-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .q-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 0.78rem;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .tag-lesson { background: var(--primary-light); color: var(--primary); }
+        .tag-source { background: #f1f5f9; color: #475569; }
+        .tag-type { background: var(--lavender-light); color: var(--lavender); }
+        .tag-suggested { background: var(--warning-bg); color: #b45309; }
+        .tag-exact { background: var(--success-bg); color: #047857; }
+
+        /* Large readable French text */
+        .french-prompt {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .french-answer-context {
+            background-color: #f8fafc;
+            border-left: 3px solid var(--primary);
+            padding: 10px 14px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin-bottom: 16px;
+            font-size: 1.15rem;
+            color: #1e293b;
+        }
+
+        /* Highlight French Question Structures */
+        .hl-qword {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .hl-estceque {
+            background-color: #e0e7ff;
+            color: #3730a3;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .hl-verb {
+            border-bottom: 2px solid var(--secondary);
+            font-weight: 600;
+        }
+
+        /* Interactive Inputs */
+        .interaction-area {
+            margin-top: 12px;
+        }
+
+        /* Format Switcher inside Practice Mode */
+        .format-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .format-pill {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 99px;
+            border: 1px solid var(--border-color);
+            background: white;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .format-pill.active {
+            background: var(--secondary-light);
+            color: #0369a1;
+            border-color: var(--secondary);
+        }
+
+        /* Accent Helper Toolbar */
+        .accent-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .accent-btn {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: background 0.15s;
+        }
+
+        .accent-btn:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .text-input-box {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1.15rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            transition: border-color 0.2s;
+            background: #ffffff;
+        }
+
+        .text-input-box:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Fill in the blank inline */
+        .inline-blank-container {
+            font-size: 1.2rem;
+            line-height: 2.2;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .inline-input {
+            font-size: 1.15rem;
+            padding: 4px 10px;
+            border: none;
+            border-bottom: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            font-weight: 700;
+            min-width: 140px;
+            border-radius: 4px 4px 0 0;
+            text-align: center;
+        }
+
+        .inline-input:focus {
+            outline: none;
+            background: var(--primary-light);
+        }
+
+        /* Multiple Choice Options */
+        .mcq-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mcq-option {
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: white;
+            text-align: left;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .mcq-option:hover {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        .mcq-option.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .mcq-option.correct-choice {
+            border-color: var(--success);
+            background-color: var(--success-bg);
+            color: #065f46;
+        }
+
+        .mcq-option.wrong-choice {
+            border-color: var(--error);
+            background-color: var(--error-bg);
+            color: #991b1b;
+        }
+
+        .mcq-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Action Bar under Input */
+        .card-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+            align-items: center;
+        }
+
+        /* Hint Box */
+        .hint-box {
+            margin-top: 12px;
+            padding: 12px 16px;
+            background-color: var(--warning-bg);
+            border-left: 4px solid var(--warning);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-size: 0.95rem;
+            color: #78350f;
+            display: none;
+        }
+
+        .hint-box.visible {
+            display: block;
+        }
+
+        /* ==========================================================================
+           EXPLANATION PANEL (VIETNAMESE)
+           ========================================================================== */
+        .explanation-panel {
+            margin-top: 18px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 18px;
+            display: none;
+        }
+
+        .explanation-panel.visible {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-banner {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-banner.correct {
+            background-color: var(--success-bg);
+            color: #065f46;
+        }
+
+        .feedback-banner.incorrect {
+            background-color: var(--error-bg);
+            color: #991b1b;
+        }
+
+        .correct-answer-box {
+            background-color: white;
+            border: 1px solid var(--primary-light);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 14px;
+        }
+
+        .correct-answer-french {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .alt-answers {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .exp-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            font-size: 0.94rem;
+        }
+
+        .exp-item {
+            background: white;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--secondary);
+        }
+
+        .exp-item.mistake {
+            border-left-color: var(--error);
+            background: #fffafa;
+        }
+
+        .exp-item strong {
+            color: #0f172a;
+            display: block;
+            margin-bottom: 2px;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        /* ==========================================================================
+           TEST MODE SUMMARY & GRAMMAR GUIDE
+           ========================================================================== */
+        .test-banner {
+            background: linear-gradient(135deg, var(--lavender-light), var(--primary-light));
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #c7d2fe;
+        }
+
+        .grammar-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            background: white;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .grammar-table th, .grammar-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .grammar-table th {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Custom Modal (No alert/confirm) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 440px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-box h3 {
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .modal-box p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Responsive Mobile & iPad */
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            .container {
+                padding: 16px;
+            }
+            .french-prompt {
+                font-size: 1.15rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         SIDEBAR NAVIGATION
+         ====================================================================== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div>
+                <h1>Le Nouveau Taxi ! 1</h1>
+                <span>Formulation de questions (L7–L18)</span>
+            </div>
+            <button class="btn-close-sidebar" id="closeSidebarBtn" title="Thu gọn thanh bên">✕</button>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Tổng quan & Công cụ</div>
+            <ul class="nav-list">
+                <li class="nav-item active" data-filter-type="view" data-value="dashboard">
+                    <span>📊 Tiến độ & Thống kê</span>
+                </li>
+                <li class="nav-item" data-filter-type="view" data-value="grammar">
+                    <span>📘 Tổng hợp ngữ pháp A1</span>
+                </li>
+                <li class="nav-item" data-filter-type="lesson" data-value="ALL">
+                    <span>📚 Tất cả bài tập</span>
+                    <span class="nav-badge" id="badge-all">0</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Theo Bài Học (Leçons)</div>
+            <ul class="nav-list" id="lessonNavList">
+                <!-- Populated by JS -->
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Theo Dạng Bài Tập</div>
+            <ul class="nav-list" id="categoryNavList">
+                <!-- Populated by JS -->
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN APPLICATION AREA
+         ====================================================================== -->
+    <div class="main-wrapper" id="mainWrapper">
+        <!-- Top Navigation & Mode Switcher -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="btn-toggle-sidebar" id="toggleSidebarBtn">
+                    <span>☰</span> Menu bài học
+                </button>
+            </div>
+
+            <div class="mode-switcher" role="tablist">
+                <button class="mode-btn" data-mode="study">📖 Học tập (Study)</button>
+                <button class="mode-btn active" data-mode="practice">✍️ Luyện tập (Practice)</button>
+                <button class="mode-btn" data-mode="test">⏱️ Kiểm tra (Test)</button>
+                <button class="mode-btn" data-mode="review">🔄 Ôn câu sai (<span id="reviewCountBadge">0</span>)</button>
+            </div>
+        </header>
+
+        <!-- Dynamic Workspace -->
+        <main class="container" id="appContainer">
+            <!-- Content rendered dynamically by JavaScript -->
+        </main>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <h3 id="modalTitle">Xác nhận</h3>
+            <p id="modalMessage">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="modalCancelBtn">Hủy</button>
+                <button class="btn btn-primary" id="modalConfirmBtn">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         JAVASCRIPT APPLICATION LOGIC & DATABASE
+         ====================================================================== -->
+    <script>
+        /**
+         * 1. CƠ SỞ DỮ LIỆU BÀI TẬP ĐẦY ĐỦ (LEÇON 7 ĐẾN LEÇON 18 - LE NOUVEAU TAXI ! 1)
+         * Bao gồm đầy đủ từng câu hỏi nguyên văn, đáp án chuẩn, đáp án thay thế,
+         * dịch tiếng Việt, phân tích cấu trúc, từ để hỏi, quy tắc ngữ pháp và lỗi thường gặp.
+         */
+        const LESSONS_META = [
+            { id: "L7", title: "Leçon 7 – Shopping", hasExercises: true },
+            { id: "L8", title: "Leçon 8 – Le coin des artistes", hasExercises: false, note: "Không có bài tập thuộc dạng đặt câu hỏi trong bài này." },
+            { id: "L9", title: "Leçon 9 – Appartement à louer", hasExercises: true },
+            { id: "L10", title: "Leçon 10 – C'est par où ?", hasExercises: true },
+            { id: "L11", title: "Leçon 11 – Bon voyage !", hasExercises: true },
+            { id: "L12", title: "Leçon 12 – Marseille", hasExercises: false, note: "Không có bài tập thuộc dạng đặt câu hỏi trong bài này." },
+            { id: "L13", title: "Leçon 13 – Un aller simple", hasExercises: true },
+            { id: "L14", title: "Leçon 14 – À Londres", hasExercises: true },
+            { id: "L15", title: "Leçon 15 – Le dimanche matin", hasExercises: true },
+            { id: "L16", title: "Leçon 16 – Une journée avec Laure Manaudou", hasExercises: false, note: "Không có bài tập thuộc dạng đặt câu hỏi trong bài này." },
+            { id: "L17", title: "Leçon 17 – On fait des crêpes ?", hasExercises: true },
+            { id: "L18", title: "Leçon 18 – Il est comment ?", hasExercises: true }
+        ];
+
+        const CATEGORIES_META = [
+            { id: "cat1", title: "1. Complétez avec les mots interrogatifs" },
+            { id: "cat2", title: "2. Trouvez la question" },
+            { id: "cat3", title: "3. Utilisez est-ce que" },
+            { id: "cat4", title: "4. Transformez les questions" },
+            { id: "cat5", title: "5. Questions avec comment, combien, quel, quelle, où, quand, pourquoi" },
+            { id: "cat6", title: "6. Questions au passé composé" }
+        ];
+
+        const QUESTIONS_DB = [
+            // =========================================================================
+            // LEÇON 7 – Shopping
+            // =========================================================================
+            // 1. Cahier d'exercices - p. 15, Ex. 3
+            {
+                id: "L7_C3_1",
+                lesson: "L7",
+                source: "Cahier d'exercices (p. 15, Ex. 3)",
+                consigne: "Complétez avec comment, combien, quel(s) ou quelle(s).",
+                exemple: "",
+                categories: ["cat1", "cat5"],
+                answerType: "exact", // Đáp án xác định trực tiếp từ bài tập
+                inputStyle: "blank",
+                promptTemplate: "1. {blank} vêtements est-ce que tu aimes ?",
+                blankAnswer: "Quels",
+                givenAnswer: "",
+                correctAnswer: "Quels vêtements est-ce que tu aimes ?",
+                acceptedAnswers: [
+                    "Quels vêtements est-ce que tu aimes ?",
+                    "Quels"
+                ],
+                mcqOptions: [
+                    "Quels vêtements est-ce que tu aimes ?",
+                    "Quelles vêtements est-ce que tu aimes ?",
+                    "Combien vêtements est-ce que tu aimes ?",
+                    "Comment vêtements est-ce que tu aimes ?"
+                ],
+                hint: "Danh từ 'vêtements' (quần áo) là giống đực số nhiều (masculin pluriel).",
+                translation: "Bạn thích những bộ quần áo nào?",
+                structure: "[Quels + danh từ giống đực số nhiều] + est-ce que + chủ ngữ + động từ ?",
+                interrogativeWord: "Quels (nào / gì) – tính từ nghi vấn hợp giống và số với danh từ 'vêtements'.",
+                grammarRules: "Tính từ nghi vấn 'quel' có 4 dạng: quel (đực ít), quelle (cái ít), quels (đực nhiều), quelles (cái nhiều). 'Un vêtement' là giống đực nên số nhiều dùng 'quels'.",
+                commonMistakes: "Nhầm 'vêtements' sang giống cái và dùng 'Quelles', hoặc dùng 'Combien' mà thiếu giới từ 'de'."
+            },
+            {
+                id: "L7_C3_2",
+                lesson: "L7",
+                source: "Cahier d'exercices (p. 15, Ex. 3)",
+                consigne: "Complétez avec comment, combien, quel(s) ou quelle(s).",
+                exemple: "",
+                categories: ["cat1", "cat5"],
+                answerType: "exact",
+                inputStyle: "blank",
+                promptTemplate: "2. Ces chaussures coûtent {blank}, s'il vous plaît ?",
+                blankAnswer: "combien",
+                givenAnswer: "",
+                correctAnswer: "Ces chaussures coûtent combien, s'il vous plaît ?",
+                acceptedAnswers: [
+                    "Ces chaussures coûtent combien, s'il vous plaît ?",
+                    "Ces chaussures coûtent combien ?",
+                    "combien"
+                ],
+                mcqOptions: [
+                    "Ces chaussures coûtent combien, s'il vous plaît ?",
+                    "Ces chaussures coûtent comment, s'il vous plaît ?",
+                    "Ces chaussures coûtent quelles, s'il vous plaît ?",
+                    "Ces chaussures coûtent quel, s'il vous plaît ?"
+                ],
+                hint: "Động từ 'coûter' (có giá là) đi với từ để hỏi giá tiền.",
+                translation: "Xin hỏi đôi giày này giá bao nhiêu ạ?",
+                structure: "Chủ ngữ + coûtent + combien ?",
+                interrogativeWord: "Combien (bao nhiêu) – dùng để hỏi giá cả hoặc số lượng.",
+                grammarRules: "Khi hỏi giá tiền với động từ 'coûter', ta dùng 'combien' đặt sau động từ (văn nói/ngữ điệu) hoặc đầu câu (Combien coûtent ces chaussures ?).",
+                commonMistakes: "Dùng nhầm 'comment' (như thế nào) thay cho 'combien' (bao nhiêu) khi hỏi giá."
+            },
+            {
+                id: "L7_C3_3",
+                lesson: "L7",
+                source: "Cahier d'exercices (p. 15, Ex. 3)",
+                consigne: "Complétez avec comment, combien, quel(s) ou quelle(s).",
+                exemple: "",
+                categories: ["cat1", "cat5"],
+                answerType: "exact",
+                inputStyle: "blank",
+                promptTemplate: "3. {blank} tu trouves cette table ? Elle est jolie, non ?",
+                blankAnswer: "Comment",
+                givenAnswer: "",
+                correctAnswer: "Comment tu trouves cette table ? Elle est jolie, non ?",
+                acceptedAnswers: [
+                    "Comment tu trouves cette table ? Elle est jolie, non ?",
+                    "Comment tu trouves cette table ?",
+                    "Comment"
+                ],
+                mcqOptions: [
+                    "Comment tu trouves cette table ? Elle est jolie, non ?",
+                    "Combien tu trouves cette table ? Elle est jolie, non ?",
+                    "Quelle tu trouves cette table ? Elle est jolie, non ?",
+                    "Quel tu trouves cette table ? Elle est jolie, non ?"
+                ],
+                hint: "Cấu trúc 'trouver + danh từ' dùng để hỏi ý kiến, cảm nhận (thấy cái gì như thế nào).",
+                translation: "Bạn thấy cái bàn này thế nào? Nó xinh đấy chứ, phải không?",
+                structure: "Comment + chủ ngữ + trouver + tân ngữ ?",
+                interrogativeWord: "Comment (như thế nào) – hỏi cảm nhận, đánh giá, ý kiến.",
+                grammarRules: "Động từ 'trouver' trong ngữ cảnh mua sắm mang nghĩa 'nhận thấy, cảm thấy' và luôn đi kèm từ để hỏi 'Comment'.",
+                commonMistakes: "Dùng 'Quelle' vì thấy danh từ 'cette table' (cái bàn), nhưng ở đây cần trạng từ hỏi ý kiến chứ không phải tính từ nghi vấn."
+            },
+            {
+                id: "L7_C3_4",
+                lesson: "L7",
+                source: "Cahier d'exercices (p. 15, Ex. 3)",
+                consigne: "Complétez avec comment, combien, quel(s) ou quelle(s).",
+                exemple: "",
+                categories: ["cat1", "cat5"],
+                answerType: "exact",
+                inputStyle: "blank",
+                promptTemplate: "4. Il y a {blank} couleurs ?",
+                blankAnswer: "combien de",
+                givenAnswer: "",
+                correctAnswer: "Il y a combien de couleurs ?",
+                acceptedAnswers: [
+                    "Il y a combien de couleurs ?",
+                    "combien de",
+                    "combien"
+                ],
+                mcqOptions: [
+                    "Il y a combien de couleurs ?",
+                    "Il y a quelles couleurs ?",
+                    "Il y a comment couleurs ?",
+                    "Il y a quel couleurs ?"
+                ],
+                hint: "Hỏi số lượng màu sắc (có bao nhiêu màu). Lưu ý giới từ 'de' đi kèm.",
+                translation: "Có bao nhiêu màu vậy?",
+                structure: "Il y a + combien de + danh từ số nhiều ?",
+                interrogativeWord: "Combien de (bao nhiêu) – hỏi số lượng đếm được.",
+                grammarRules: "Khi đứng trước một danh từ để hỏi số lượng, 'combien' bắt buộc phải có giới từ 'de' (combien de + danh từ số nhiều). Lưu ý: Nếu hỏi 'Những màu nào?' thì dùng 'quelles couleurs', nhưng ở đây yêu cầu chọn giữa 4 từ đã cho và đáp án chuẩn của sách là 'combien de'.",
+                commonMistakes: "Quên giới từ 'de' sau 'combien' (viết sai thành 'combien couleurs')."
+            },
+            {
+                id: "L7_C3_5",
+                lesson: "L7",
+                source: "Cahier d'exercices (p. 15, Ex. 3)",
+                consigne: "Complétez avec comment, combien, quel(s) ou quelle(s).",
+                exemple: "",
+                categories: ["cat1", "cat5"],
+                answerType: "exact",
+                inputStyle: "blank",
+                promptTemplate: "5. Oui, {blank} est le prix, s'il vous plaît ?",
+                blankAnswer: "quel",
+                givenAnswer: "",
+                correctAnswer: "Oui, quel est le prix, s'il vous plaît ?",
+                acceptedAnswers: [
+                    "Oui, quel est le prix, s'il vous plaît ?",
+                    "quel est le prix, s'il vous plaît ?",
+                    "quel"
+                ],
+                mcqOptions: [
+                    "Oui, quel est le prix, s'il vous plaît ?",
+                    "Oui, quelle est le prix, s'il vous plaît ?",
+                    "Oui, combien est le prix, s'il vous plaît ?",
+                    "Oui, comment est le prix, s'il vous plaît ?"
+                ],
+                hint: "Danh từ 'le prix' (giá cả) là giống đực số ít.",
+                translation: "Vâng, xin hỏi giá là bao nhiêu ạ?",
+                structure: "Quel + être + danh từ (giống đực số ít) ?",
+                interrogativeWord: "Quel (gì / bao nhiêu) – dùng với động từ 'être' để hỏi thông tin xác định.",
+                grammarRules: "'Le prix' là danh từ giống đực số ít (masculin singulier), nên dùng 'quel'. Không dùng 'combien' với 'est le prix'.",
+                commonMistakes: "Dùng 'combien est le prix' (sai ngữ pháp tiếng Pháp) hoặc nhầm 'quelle' (giống cái)."
+            },
+
+            // 2. Livre de l'élève - p. 29, Ex. 3
+            {
+                id: "L7_L3_1",
+                lesson: "L7",
+                source: "Livre de l'élève (p. 29, Ex. 3)",
+                consigne: "Ils sont comment ? Trouvez la question.",
+                exemple: "42. → Quelle est la taille de ce pantalon, s'il vous plaît ?",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "1. Elle est rouge.",
+                givenAnswer: "Elle est rouge.",
+                correctAnswer: "Elle est de quelle couleur ?",
+                acceptedAnswers: [
+                    "Elle est de quelle couleur ?",
+                    "De quelle couleur est-elle ?",
+                    "De quelle couleur est la robe ?",
+                    "Quelle est sa couleur ?",
+                    "Elle est comment ?"
+                ],
+                mcqOptions: [
+                    "Elle est de quelle couleur ?",
+                    "Combien elle coûte ?",
+                    "Comment tu la trouves ?",
+                    "Quelle est sa taille ?"
+                ],
+                hint: "Câu trả lời nói về màu sắc ('rouge' = màu đỏ) với chủ ngữ giống cái 'Elle'.",
+                translation: "Nó màu gì vậy? – Nó màu đỏ.",
+                structure: "Chủ ngữ + être + de quelle couleur ?",
+                interrogativeWord: "De quelle couleur (màu gì) – 'couleur' là danh từ giống cái nên dùng 'quelle'.",
+                grammarRules: "Để hỏi màu sắc của một vật, ta dùng cấu trúc: [Vật] + est + de quelle couleur ? hoặc De quelle couleur + est + [Vật] ?",
+                commonMistakes: "Quên giới từ 'de' trước 'quelle couleur' (viết thiếu thành 'Elle est quelle couleur ?')."
+            },
+            {
+                id: "L7_L3_2",
+                lesson: "L7",
+                source: "Livre de l'élève (p. 29, Ex. 3)",
+                consigne: "Ils sont comment ? Trouvez la question.",
+                exemple: "42. → Quelle est la taille de ce pantalon, s'il vous plaît ?",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "2. 125 euros.",
+                givenAnswer: "125 euros.",
+                correctAnswer: "Combien coûtent ces chaussures ?",
+                acceptedAnswers: [
+                    "Combien coûtent ces chaussures ?",
+                    "Ces chaussures coûtent combien ?",
+                    "Quel est le prix ?",
+                    "Combien ça coûte ?",
+                    "C'est combien ?",
+                    "Combien coûte ce manteau ?"
+                ],
+                mcqOptions: [
+                    "Combien coûtent ces chaussures ?",
+                    "De quelle couleur sont ces chaussures ?",
+                    "Comment sont ces chaussures ?",
+                    "Quelles sont les couleurs ?"
+                ],
+                hint: "Câu trả lời là một mức giá tiền (125 euros).",
+                translation: "Đôi giày này giá bao nhiêu? – 125 euro.",
+                structure: "Combien + coûter + chủ ngữ ? / Quel est le prix ?",
+                interrogativeWord: "Combien (bao nhiêu) / Quel (gì) – hỏi giá tiền.",
+                grammarRules: "Có nhiều cách hỏi giá tiền: 'Combien coûte(nt)... ?', 'Ça coûte combien ?', 'C'est combien ?', hoặc 'Quel est le prix ?'.",
+                commonMistakes: "Quên chia động từ 'coûter' theo số nhiều ('coûtent') khi chủ ngữ là số nhiều (ces chaussures)."
+            },
+            {
+                id: "L7_L3_3",
+                lesson: "L7",
+                source: "Livre de l'élève (p. 29, Ex. 3)",
+                consigne: "Ils sont comment ? Trouvez la question.",
+                exemple: "42. → Quelle est la taille de ce pantalon, s'il vous plaît ?",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "3. J'aime beaucoup.",
+                givenAnswer: "J'aime beaucoup.",
+                correctAnswer: "Comment tu trouves cette robe ?",
+                acceptedAnswers: [
+                    "Comment tu trouves cette robe ?",
+                    "Comment tu la trouves ?",
+                    "Comment est-ce que tu trouves cette robe ?",
+                    "Tu aimes cette robe ?",
+                    "Est-ce que tu aimes cette robe ?"
+                ],
+                mcqOptions: [
+                    "Comment tu trouves cette robe ?",
+                    "Combien coûte cette robe ?",
+                    "De quelle couleur est cette robe ?",
+                    "Où est cette robe ?"
+                ],
+                hint: "Câu trả lời bày tỏ sự yêu thích, đánh giá ('J'aime beaucoup' = Tôi rất thích).",
+                translation: "Bạn thấy chiếc váy này thế nào? – Tôi rất thích.",
+                structure: "Comment + tu trouves + [danh từ] ?",
+                interrogativeWord: "Comment (như thế nào) – hỏi cảm nhận, ý kiến.",
+                grammarRules: "Khi hỏi ý kiến ai đó về trang phục/đồ vật, dùng 'Comment tu trouves... ?' hoặc câu hỏi Có/Không 'Tu aimes... ?'.",
+                commonMistakes: "Dùng 'Qu'est-ce que tu trouves ?' (nghĩa là 'Bạn tìm thấy cái gì?', sai nghĩa so với 'Comment tu trouves ?')."
+            },
+            {
+                id: "L7_L3_4",
+                lesson: "L7",
+                source: "Livre de l'élève (p. 29, Ex. 3)",
+                consigne: "Ils sont comment ? Trouvez la question.",
+                exemple: "42. → Quelle est la taille de ce pantalon, s'il vous plaît ?",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "4. Gris, noir et blanc.",
+                givenAnswer: "Gris, noir et blanc.",
+                correctAnswer: "Quelles sont les couleurs ?",
+                acceptedAnswers: [
+                    "Quelles sont les couleurs ?",
+                    "Il y a quelles couleurs ?",
+                    "De quelle couleur sont-ils ?",
+                    "Ils sont de quelle couleur ?"
+                ],
+                mcqOptions: [
+                    "Quelles sont les couleurs ?",
+                    "Combien de couleurs il y a ?",
+                    "Comment sont les couleurs ?",
+                    "Quel est le prix ?"
+                ],
+                hint: "Câu trả lời liệt kê nhiều màu sắc (xám, đen và trắng).",
+                translation: "Có những màu nào vậy? – Xám, đen và trắng.",
+                structure: "Quelles + sont + les couleurs ?",
+                interrogativeWord: "Quelles (những cái nào) – tính từ nghi vấn giống cái số nhiều đi với 'couleurs'.",
+                grammarRules: "'La couleur' là danh từ giống cái. Ở dạng số nhiều ('les couleurs'), phải dùng 'Quelles' và động từ 'sont'.",
+                commonMistakes: "Dùng 'Quels' (giống đực) thay vì 'Quelles' (giống cái)."
+            },
+            {
+                id: "L7_L3_5",
+                lesson: "L7",
+                source: "Livre de l'élève (p. 29, Ex. 3)",
+                consigne: "Ils sont comment ? Trouvez la question.",
+                exemple: "42. → Quelle est la taille de ce pantalon, s'il vous plaît ?",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "5. Il est grand.",
+                givenAnswer: "Il est grand.",
+                correctAnswer: "Comment est-il ?",
+                acceptedAnswers: [
+                    "Comment est-il ?",
+                    "Il est comment ?",
+                    "Comment est-ce qu'il est ?"
+                ],
+                mcqOptions: [
+                    "Comment est-il ?",
+                    "Où est-il ?",
+                    "Combien est-il ?",
+                    "Quel est-il ?"
+                ],
+                hint: "Câu trả lời miêu tả đặc điểm, kích thước ('Il est grand' = Nó to/lớn).",
+                translation: "Nó trông như thế nào? – Nó to/lớn.",
+                structure: "Comment + est-il ? (hoặc Il est comment ?)",
+                interrogativeWord: "Comment (như thế nào) – dùng với động từ 'être' để hỏi đặc điểm, tính chất, ngoại hình.",
+                grammarRules: "Để hỏi đặc điểm của người/vật: 'Comment est + chủ ngữ ?' hoặc đảo ngữ 'Comment est-il ?'.",
+                commonMistakes: "Dùng 'Quel est-il ?' (sai khi hỏi tính chất/miêu tả)."
+            },
+
+            // =========================================================================
+            // LEÇON 9 – Appartement à louer
+            // =========================================================================
+            {
+                id: "L9_C3_1",
+                lesson: "L9",
+                source: "Cahier d'exercices (p. 18, Ex. 3)",
+                consigne: "Trouvez la question.",
+                exemple: "– L'appartement est au troisième étage ? → – Où est l'appartement ?",
+                categories: ["cat2", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "1. – La chambre est au bout du couloir.",
+                givenAnswer: "La chambre est au bout du couloir.",
+                correctAnswer: "Où est la chambre ?",
+                acceptedAnswers: [
+                    "Où est la chambre ?",
+                    "Où se trouve la chambre ?",
+                    "Où est-ce que la chambre est ?",
+                    "La chambre est où ?"
+                ],
+                mcqOptions: [
+                    "Où est la chambre ?",
+                    "Où sont la chambre ?",
+                    "Comment est la chambre ?",
+                    "Quelle est la chambre ?"
+                ],
+                hint: "Câu trả lời chỉ vị trí ('au bout du couloir' = ở cuối hành lang) của 'la chambre' (số ít).",
+                translation: "Phòng ngủ ở đâu? – Phòng ngủ ở cuối hành lang.",
+                structure: "Où + est + danh từ số ít ?",
+                interrogativeWord: "Où (ở đâu) – dùng để hỏi vị trí, địa điểm.",
+                grammarRules: "Với danh từ số ít ('la chambre'), dùng 'Où est...' hoặc 'Où se trouve...'.",
+                commonMistakes: "Quên dấu huyền trên chữ 'ù' (viết 'ou' nghĩa là 'hoặc', khác với 'où' nghĩa là 'ở đâu')."
+            },
+            {
+                id: "L9_C3_2",
+                lesson: "L9",
+                source: "Cahier d'exercices (p. 18, Ex. 3)",
+                consigne: "Trouvez la question.",
+                exemple: "– L'appartement est au troisième étage ? → – Où est l'appartement ?",
+                categories: ["cat2", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. – La cuisine se trouve à droite de l'entrée.",
+                givenAnswer: "La cuisine se trouve à droite de l'entrée.",
+                correctAnswer: "Où se trouve la cuisine ?",
+                acceptedAnswers: [
+                    "Où se trouve la cuisine ?",
+                    "Où est la cuisine ?",
+                    "Où est-ce que la cuisine se trouve ?",
+                    "La cuisine se trouve où ?"
+                ],
+                mcqOptions: [
+                    "Où se trouve la cuisine ?",
+                    "Où se trouvent la cuisine ?",
+                    "Comment se trouve la cuisine ?",
+                    "Quand se trouve la cuisine ?"
+                ],
+                hint: "Dùng lại động từ 'se trouver' với danh từ số ít 'la cuisine'.",
+                translation: "Nhà bếp nằm ở đâu? – Nhà bếp nằm ở bên phải lối vào.",
+                structure: "Où + se trouve + danh từ số ít ?",
+                interrogativeWord: "Où (ở đâu) – hỏi vị trí.",
+                grammarRules: "Động từ 'se trouver' (nằm ở, tọa lạc ở) chia ở ngôi thứ 3 số ít là 'se trouve'.",
+                commonMistakes: "Chia sai động từ thành số nhiều 'se trouvent' hoặc quên đại từ phản thân 'se'."
+            },
+            {
+                id: "L9_C3_3",
+                lesson: "L9",
+                source: "Cahier d'exercices (p. 18, Ex. 3)",
+                consigne: "Trouvez la question.",
+                exemple: "– L'appartement est au troisième étage ? → – Où est l'appartement ?",
+                categories: ["cat2", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. – Les toilettes sont en face de la salle de bains.",
+                givenAnswer: "Les toilettes sont en face de la salle de bains.",
+                correctAnswer: "Où sont les toilettes ?",
+                acceptedAnswers: [
+                    "Où sont les toilettes ?",
+                    "Où se trouvent les toilettes ?",
+                    "Les toilettes sont où ?"
+                ],
+                mcqOptions: [
+                    "Où sont les toilettes ?",
+                    "Où est les toilettes ?",
+                    "Comment sont les toilettes ?",
+                    "Quelles sont les toilettes ?"
+                ],
+                hint: "'Les toilettes' luôn ở dạng số nhiều trong tiếng Pháp, đi với động từ 'sont'.",
+                translation: "Nhà vệ sinh ở đâu? – Nhà vệ sinh ở đối diện phòng tắm.",
+                structure: "Où + sont + danh từ số nhiều ?",
+                interrogativeWord: "Où (ở đâu).",
+                grammarRules: "'Les toilettes' là danh từ giống cái số nhiều, do đó động từ 'être' phải chia là 'sont'.",
+                commonMistakes: "Dùng 'Où est les toilettes ?' (sai sự hòa hợp chủ ngữ - động từ)."
+            },
+            {
+                id: "L9_C3_4",
+                lesson: "L9",
+                source: "Cahier d'exercices (p. 18, Ex. 3)",
+                consigne: "Trouvez la question.",
+                exemple: "– L'appartement est au troisième étage ? → – Où est l'appartement ?",
+                categories: ["cat2", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. – Les placards sont dans le salon.",
+                givenAnswer: "Les placards sont dans le salon.",
+                correctAnswer: "Où sont les placards ?",
+                acceptedAnswers: [
+                    "Où sont les placards ?",
+                    "Où se trouvent les placards ?",
+                    "Les placards sont où ?"
+                ],
+                mcqOptions: [
+                    "Où sont les placards ?",
+                    "Où est les placards ?",
+                    "Combien sont les placards ?",
+                    "Comment sont les placards ?"
+                ],
+                hint: "'Les placards' (các tủ âm tường) là danh từ số nhiều.",
+                translation: "Các tủ âm tường ở đâu? – Các tủ âm tường ở trong phòng khách.",
+                structure: "Où + sont + les placards ?",
+                interrogativeWord: "Où (ở đâu).",
+                grammarRules: "Tương tự câu 3, danh từ số nhiều đi với 'Où sont...'.",
+                commonMistakes: "Chia động từ 'être' ở số ít ('est')."
+            },
+            {
+                id: "L9_C3_5",
+                lesson: "L9",
+                source: "Cahier d'exercices (p. 18, Ex. 3)",
+                consigne: "Trouvez la question.",
+                exemple: "– L'appartement est au troisième étage ? → – Où est l'appartement ?",
+                categories: ["cat2", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "5. – L'immeuble se trouve au coin de la rue.",
+                givenAnswer: "L'immeuble se trouve au coin de la rue.",
+                correctAnswer: "Où se trouve l'immeuble ?",
+                acceptedAnswers: [
+                    "Où se trouve l'immeuble ?",
+                    "Où est l'immeuble ?",
+                    "L'immeuble se trouve où ?"
+                ],
+                mcqOptions: [
+                    "Où se trouve l'immeuble ?",
+                    "Où se trouvent l'immeuble ?",
+                    "Comment se trouve l'immeuble ?",
+                    "Où est-ce que l'immeuble ?"
+                ],
+                hint: "'L'immeuble' (tòa nhà) là danh từ số ít, dùng lại động từ 'se trouve'.",
+                translation: "Tòa nhà nằm ở đâu? – Tòa nhà nằm ở góc phố.",
+                structure: "Où + se trouve + l'immeuble ?",
+                interrogativeWord: "Où (ở đâu).",
+                grammarRules: "Động từ 'se trouve' dùng cho danh từ số ít 'l'immeuble'.",
+                commonMistakes: "Quên dấu lược âm trong 'l'immeuble'."
+            },
+
+            // =========================================================================
+            // LEÇON 10 – C'est par où ?
+            // =========================================================================
+            {
+                id: "L10_C5_1",
+                lesson: "L10",
+                source: "Cahier d'exercices (p. 21, Ex. 5)",
+                consigne: "Faites des phrases comme dans l'exemple.",
+                exemple: "vous - aller - école / rollers → Vous allez à l'école comment ? – J'y vais en rollers.",
+                categories: ["cat4", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "1. vous - passer - poste / voiture",
+                givenAnswer: "Je passe à la poste en voiture. (hoặc J'y passe en voiture.)",
+                correctAnswer: "Vous passez à la poste comment ?",
+                acceptedAnswers: [
+                    "Vous passez à la poste comment ?",
+                    "Comment vous passez à la poste ?",
+                    "Comment est-ce que vous passez à la poste ?",
+                    "Vous passez à la poste comment ? – J'y passe en voiture.",
+                    "Vous passez à la poste comment ? - J'y passe en voiture."
+                ],
+                mcqOptions: [
+                    "Vous passez à la poste comment ?",
+                    "Vous passez au poste comment ?",
+                    "Vous passez à la poste combien ?",
+                    "Vous passez à la poste où ?"
+                ],
+                hint: "Chia động từ 'passer' với 'vous' -> 'passez'. 'La poste' giống cái nên dùng 'à la poste'. Cuối câu thêm 'comment ?'.",
+                translation: "Bạn ghé qua bưu điện bằng phương tiện gì? – Tôi đi bằng ô tô.",
+                structure: "Sujet + verbe + lieu (à la poste) + comment ?",
+                interrogativeWord: "Comment (bằng cách nào / phương tiện gì).",
+                grammarRules: "1. Chia động từ nhóm 1 'passer' với 'vous': vous passez.\n2. Giới từ chỉ nơi chốn: à + la poste = à la poste.\n3. Đặt 'comment' ở cuối câu hỏi theo mẫu.",
+                commonMistakes: "Dùng sai giới từ thành 'au poste' (vì 'poste' là giống cái 'la poste')."
+            },
+            {
+                id: "L10_C5_2",
+                lesson: "L10",
+                source: "Cahier d'exercices (p. 21, Ex. 5)",
+                consigne: "Faites des phrases comme dans l'exemple.",
+                exemple: "vous - aller - école / rollers → Vous allez à l'école comment ? – J'y vais en rollers.",
+                categories: ["cat4", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. tu - aller - gare / pied",
+                givenAnswer: "J'y vais à pied.",
+                correctAnswer: "Tu vas à la gare comment ?",
+                acceptedAnswers: [
+                    "Tu vas à la gare comment ?",
+                    "Comment tu vas à la gare ?",
+                    "Comment est-ce que tu vas à la gare ?",
+                    "Tu vas à la gare comment ? – J'y vais à pied.",
+                    "Tu vas à la gare comment ? - J'y vais à pied."
+                ],
+                mcqOptions: [
+                    "Tu vas à la gare comment ?",
+                    "Tu allez à la gare comment ?",
+                    "Tu vas au gare comment ?",
+                    "Tu vas à la gare quand ?"
+                ],
+                hint: "Động từ bất quy tắc 'aller' chia với 'tu' là 'vas'. 'La gare' là giống cái ('à la gare').",
+                translation: "Bạn đi đến nhà ga bằng cách nào? – Tôi đi bộ.",
+                structure: "Tu vas + à la gare + comment ?",
+                interrogativeWord: "Comment (bằng cách nào).",
+                grammarRules: "Động từ 'aller' ở thì hiện tại với 'tu': tu vas. Giới từ chỉ phương tiện đi bộ: 'à pied' (khác với phương tiện có động cơ/khoang kín dùng 'en').",
+                commonMistakes: "Chia sai động từ 'aller' (viết 'tu va' thiếu 's') hoặc dùng 'en pied' thay vì 'à pied'."
+            },
+            {
+                id: "L10_C5_3",
+                lesson: "L10",
+                source: "Cahier d'exercices (p. 21, Ex. 5)",
+                consigne: "Faites des phrases comme dans l'exemple.",
+                exemple: "vous - aller - école / rollers → Vous allez à l'école comment ? – J'y vais en rollers.",
+                categories: ["cat4", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. elle - aller - Strasbourg / bus",
+                givenAnswer: "Elle y va en bus.",
+                correctAnswer: "Elle va à Strasbourg comment ?",
+                acceptedAnswers: [
+                    "Elle va à Strasbourg comment ?",
+                    "Comment elle va à Strasbourg ?",
+                    "Comment va-t-elle à Strasbourg ?",
+                    "Elle va à Strasbourg comment ? – Elle y va en bus.",
+                    "Elle va à Strasbourg comment ? - Elle y va en bus."
+                ],
+                mcqOptions: [
+                    "Elle va à Strasbourg comment ?",
+                    "Elle vas à Strasbourg comment ?",
+                    "Elle va en Strasbourg comment ?",
+                    "Elle va à Strasbourg pourquoi ?"
+                ],
+                hint: "Trước tên thành phố (Strasbourg), luôn dùng giới từ 'à'. Động từ 'aller' với 'elle' là 'va'.",
+                translation: "Cô ấy đi Strasbourg bằng gì? – Cô ấy đi bằng xe buýt.",
+                structure: "Elle va + à + [Tên thành phố] + comment ?",
+                interrogativeWord: "Comment (bằng phương tiện gì).",
+                grammarRules: "Trước tên tất cả các thành phố, ta dùng giới từ 'à' (à Strasbourg, à Paris, à Hanoi). Động từ 'aller' ngôi 'elle': elle va.",
+                commonMistakes: "Dùng giới từ 'en' trước tên thành phố ('en Strasbourg' là sai)."
+            },
+            {
+                id: "L10_C5_4",
+                lesson: "L10",
+                source: "Cahier d'exercices (p. 21, Ex. 5)",
+                consigne: "Faites des phrases comme dans l'exemple.",
+                exemple: "vous - aller - école / rollers → Vous allez à l'école comment ? – J'y vais en rollers.",
+                categories: ["cat4", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. ils - aller - musée / métro",
+                givenAnswer: "Ils y vont en métro.",
+                correctAnswer: "Ils vont au musée comment ?",
+                acceptedAnswers: [
+                    "Ils vont au musée comment ?",
+                    "Comment ils vont au musée ?",
+                    "Comment vont-ils au musée ?",
+                    "Ils vont au musée comment ? – Ils y vont en métro.",
+                    "Ils vont au musée comment ? - Ils y vont en métro."
+                ],
+                mcqOptions: [
+                    "Ils vont au musée comment ?",
+                    "Ils vont à le musée comment ?",
+                    "Ils vont à la musée comment ?",
+                    "Ils vont au musée où ?"
+                ],
+                hint: "'Le musée' là giống đực số ít, nên 'à + le musée' rút gọn thành 'au musée'. 'Ils' đi với 'vont'.",
+                translation: "Họ đi đến bảo tàng bằng gì? – Họ đi bằng tàu điện ngầm.",
+                structure: "Ils vont + au musée + comment ?",
+                interrogativeWord: "Comment (bằng phương tiện gì).",
+                grammarRules: "Mạo từ rút gọn (article contracté): à + le = au ('au musée'). Động từ 'aller' ngôi 'ils': ils vont.",
+                commonMistakes: "Viết 'à le musée' không rút gọn thành 'au musée'."
+            },
+
+            // =========================================================================
+            // LEÇON 11 – Bon voyage !
+            // =========================================================================
+            {
+                id: "L11_C6_1",
+                lesson: "L11",
+                source: "Cahier d'exercices (p. 23, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "1. – C'est au nord de l'île.",
+                givenAnswer: "C'est au nord de l'île.",
+                correctAnswer: "Où est-ce que c'est ?",
+                acceptedAnswers: [
+                    "Où est-ce que c'est ?",
+                    "C'est où ?",
+                    "Où est-ce ?"
+                ],
+                mcqOptions: [
+                    "Où est-ce que c'est ?",
+                    "Qu'est-ce que c'est ?",
+                    "Comment est-ce que c'est ?",
+                    "Est-ce que c'est cher ?"
+                ],
+                hint: "Câu trả lời bắt đầu bằng 'C'est' và chỉ vị trí địa lý ('au nord de l'île' = ở phía bắc của hòn đảo).",
+                translation: "Nó ở đâu vậy? – Nó ở phía bắc của hòn đảo.",
+                structure: "Où + est-ce que + c'est ? (hoặc C'est où ?)",
+                interrogativeWord: "Où (ở đâu) – hỏi vị trí.",
+                grammarRules: "Khi câu trả lời bắt đầu bằng 'C'est + [vị trí]', câu hỏi tự nhiên nhất là 'Où est-ce que c'est ?' hoặc 'C'est où ?'.",
+                commonMistakes: "Dùng 'Qu'est-ce que c'est ?' (hỏi 'Cái gì?' thay vì 'Ở đâu?')."
+            },
+            {
+                id: "L11_C6_2",
+                lesson: "L11",
+                source: "Cahier d'exercices (p. 23, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "2. – C'est grand.",
+                givenAnswer: "C'est grand.",
+                correctAnswer: "Comment est-ce que c'est ?",
+                acceptedAnswers: [
+                    "Comment est-ce que c'est ?",
+                    "C'est comment ?",
+                    "Comment c'est ?"
+                ],
+                mcqOptions: [
+                    "Comment est-ce que c'est ?",
+                    "Où est-ce que c'est ?",
+                    "Qu'est-ce que c'est ?",
+                    "Combien est-ce que c'est ?"
+                ],
+                hint: "Câu trả lời dùng tính từ miêu tả quy mô, đặc điểm ('grand' = rộng lớn).",
+                translation: "Nơi đó như thế nào? – Nó rộng lớn.",
+                structure: "Comment + est-ce que + c'est ? (hoặc C'est comment ?)",
+                interrogativeWord: "Comment (như thế nào) – hỏi đặc điểm, tính chất.",
+                grammarRules: "Để hỏi miêu tả về một địa điểm/sự vật với 'c'est', dùng 'Comment est-ce que c'est ?' hoặc 'C'est comment ?'.",
+                commonMistakes: "Dùng 'Quel est-ce que c'est ?' (sai cấu trúc ngữ pháp)."
+            },
+            {
+                id: "L11_C6_3",
+                lesson: "L11",
+                source: "Cahier d'exercices (p. 23, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "",
+                categories: ["cat2", "cat3"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. – Oui, c'est cher. Très cher !",
+                givenAnswer: "Oui, c'est cher. Très cher !",
+                correctAnswer: "Est-ce que c'est cher ?",
+                acceptedAnswers: [
+                    "Est-ce que c'est cher ?",
+                    "C'est cher ?"
+                ],
+                mcqOptions: [
+                    "Est-ce que c'est cher ?",
+                    "Combien est-ce que c'est ?",
+                    "Comment est-ce que c'est ?",
+                    "Qu'est-ce que c'est ?"
+                ],
+                hint: "Câu trả lời bắt đầu bằng 'Oui' (Có/Vâng), nên đây là câu hỏi Yes/No (Có/Không).",
+                translation: "Nó có đắt không? – Có, đắt lắm. Rất đắt!",
+                structure: "Est-ce que + c'est + cher ?",
+                interrogativeWord: "Est-ce que – cụm từ dùng để đặt câu hỏi Có/Không (Yes/No).",
+                grammarRules: "Khi câu trả lời có 'Oui' hoặc 'Non', câu hỏi không dùng từ để hỏi (Où, Comment, Combien...) mà dùng 'Est-ce que + mệnh đề ?' hoặc lên giọng cuối câu.",
+                commonMistakes: "Dùng 'Combien c'est ?' (nếu hỏi 'Combien' thì câu trả lời phải là con số tiền, không phải 'Oui')."
+            },
+            {
+                id: "L11_C6_4",
+                lesson: "L11",
+                source: "Cahier d'exercices (p. 23, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "",
+                categories: ["cat2"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. – C'est une île.",
+                givenAnswer: "C'est une île.",
+                correctAnswer: "Qu'est-ce que c'est ?",
+                acceptedAnswers: [
+                    "Qu'est-ce que c'est ?",
+                    "C'est quoi ?"
+                ],
+                mcqOptions: [
+                    "Qu'est-ce que c'est ?",
+                    "Qui est-ce ?",
+                    "Où est-ce que c'est ?",
+                    "Comment est-ce que c'est ?"
+                ],
+                hint: "Câu trả lời định danh một sự vật ('C'est une île' = Đó là một hòn đảo).",
+                translation: "Đó là cái gì vậy? – Đó là một hòn đảo.",
+                structure: "Qu'est-ce que + c'est ?",
+                interrogativeWord: "Qu'est-ce que (cái gì) – dùng để nhận diện sự vật, đồ vật, địa danh.",
+                grammarRules: "Cấu trúc cố định để hỏi 'Đây/Đó là cái gì?': 'Qu'est-ce que c'est ?' (lịch sự/chuẩn mực) hoặc 'C'est quoi ?' (thân mật).",
+                commonMistakes: "Nhầm lẫn với 'Qui est-ce ?' (Ai đây? - dùng cho người)."
+            },
+
+            // =========================================================================
+            // LEÇON 13 – Un aller simple
+            // =========================================================================
+            // 1. Cahier d'exercices - p. 26, Ex. 5
+            {
+                id: "L13_C5_1",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 5)",
+                consigne: "Trouvez les questions.",
+                exemple: "",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "1. – Mardi.",
+                givenAnswer: "Mardi.",
+                correctAnswer: "Quel jour est-ce que vous partez ?",
+                acceptedAnswers: [
+                    "Quel jour est-ce que vous partez ?",
+                    "Quel jour vous partez ?",
+                    "Quel jour partez-vous ?",
+                    "Quand est-ce que vous partez ?",
+                    "Vous partez quel jour ?",
+                    "On est quel jour ?"
+                ],
+                mcqOptions: [
+                    "Quel jour est-ce que vous partez ?",
+                    "Quelle heure est-il ?",
+                    "Où est-ce que vous prenez le train ?",
+                    "À quelle heure est-ce que le train part ?"
+                ],
+                hint: "Câu trả lời là một thứ trong tuần ('Mardi' = Thứ Ba). Hãy hỏi về ngày khởi hành.",
+                translation: "Bạn khởi hành vào ngày nào? – Thứ Ba.",
+                structure: "Quel jour + est-ce que + sujet + verbe ?",
+                interrogativeWord: "Quel jour (ngày nào / thứ mấy) – 'jour' là danh từ giống đực số ít nên dùng 'Quel'.",
+                grammarRules: "Để hỏi thứ/ngày cụ thể, dùng 'Quel jour... ?'. Cũng có thể dùng 'Quand... ?' (Khi nào?).",
+                commonMistakes: "Dùng 'Quelle jour' (sai giống vì 'le jour' là giống đực)."
+            },
+            {
+                id: "L13_C5_2",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 5)",
+                consigne: "Trouvez les questions.",
+                exemple: "",
+                categories: ["cat2", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. – Il est cinq heures dix.",
+                givenAnswer: "Il est cinq heures dix.",
+                correctAnswer: "Quelle heure est-il ?",
+                acceptedAnswers: [
+                    "Quelle heure est-il ?",
+                    "Il est quelle heure ?"
+                ],
+                mcqOptions: [
+                    "Quelle heure est-il ?",
+                    "À quelle heure est-ce que le train part ?",
+                    "Quel heure est-il ?",
+                    "Quelles heures est-il ?"
+                ],
+                hint: "Câu trả lời bắt đầu bằng 'Il est + [giờ]' (Bây giờ là 5 giờ 10).",
+                translation: "Bây giờ là mấy giờ? – Bây giờ là 5 giờ 10.",
+                structure: "Quelle heure + est-il ?",
+                interrogativeWord: "Quelle heure (mấy giờ) – 'heure' là danh từ giống cái số ít nên dùng 'Quelle'.",
+                grammarRules: "Phân biệt rõ:\n- 'Quelle heure est-il ?' = Bây giờ là mấy giờ? (Trả lời: Il est...)\n- 'À quelle heure... ?' = Vào lúc mấy giờ? (Trả lời: À...)",
+                commonMistakes: "Thêm giới từ 'À' ở đầu câu ('À quelle heure est-il ?' là sai) hoặc viết 'Quel heure' thiếu 'le'."
+            },
+            {
+                id: "L13_C5_3",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 5)",
+                consigne: "Trouvez les questions.",
+                exemple: "",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "3. – À la gare de Lyon.",
+                givenAnswer: "À la gare de Lyon.",
+                correctAnswer: "Où est-ce que vous prenez le train ?",
+                acceptedAnswers: [
+                    "Où est-ce que vous prenez le train ?",
+                    "Où vous prenez le train ?",
+                    "Où est-ce que tu prends le train ?",
+                    "Où arrive le train ?",
+                    "Où est-ce que vous allez ?"
+                ],
+                mcqOptions: [
+                    "Où est-ce que vous prenez le train ?",
+                    "Quand est-ce que vous prenez le train ?",
+                    "Comment est-ce que vous prenez le train ?",
+                    "Quelle heure est-il ?"
+                ],
+                hint: "Câu trả lời chỉ địa điểm nhà ga ('À la gare de Lyon' = Tại ga Lyon).",
+                translation: "Bạn đón tàu ở đâu? – Tại ga Lyon.",
+                structure: "Où + est-ce que + sujet + verbe ?",
+                interrogativeWord: "Où (ở đâu) – hỏi địa điểm.",
+                grammarRules: "Câu trả lời có giới từ 'À + địa điểm', nên câu hỏi bắt buộc dùng từ để hỏi 'Où'.",
+                commonMistakes: "Quên dấu huyền ở 'Où'."
+            },
+            {
+                id: "L13_C5_4",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 5)",
+                consigne: "Trouvez les questions.",
+                exemple: "",
+                categories: ["cat2", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "4. – À cinq heures et quart.",
+                givenAnswer: "À cinq heures et quart.",
+                correctAnswer: "À quelle heure est-ce que le train part ?",
+                acceptedAnswers: [
+                    "À quelle heure est-ce que le train part ?",
+                    "À quelle heure part le train ?",
+                    "Le train part à quelle heure ?",
+                    "À quelle heure est-ce que vous partez ?",
+                    "À quelle heure tu arrives ?"
+                ],
+                mcqOptions: [
+                    "À quelle heure est-ce que le train part ?",
+                    "Quelle heure est-il ?",
+                    "Quel jour est-ce que le train part ?",
+                    "Où est-ce que le train part ?"
+                ],
+                hint: "Câu trả lời có giới từ 'À' đứng trước giờ ('À cinq heures et quart' = Vào lúc 5 giờ 15).",
+                translation: "Tàu khởi hành lúc mấy giờ? – Vào lúc 5 giờ 15.",
+                structure: "À quelle heure + est-ce que + sujet + verbe ?",
+                interrogativeWord: "À quelle heure (vào lúc mấy giờ) – hỏi thời điểm diễn ra hành động.",
+                grammarRules: "Khi câu trả lời bắt đầu bằng 'À + [giờ]', câu hỏi phải giữ lại giới từ 'À' ở đầu: 'À quelle heure... ?'.",
+                commonMistakes: "Quên giới từ 'À' đầu câu (viết thiếu thành 'Quelle heure le train part ?')."
+            },
+
+            // 2. Cahier d'exercices - p. 26, Ex. 6
+            {
+                id: "L13_C6_1",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 6)",
+                consigne: "Dites la même chose, mais d'une autre manière.",
+                exemple: "Vous arrivez à quelle heure ? → Vous arrivez quand ?",
+                categories: ["cat4"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "1. Vous avez l'heure ?",
+                givenAnswer: "",
+                correctAnswer: "Vous savez quelle heure il est ?",
+                acceptedAnswers: [
+                    "Vous savez quelle heure il est ?",
+                    "Quelle heure est-il ?",
+                    "Il est quelle heure ?",
+                    "Est-ce que vous avez l'heure ?"
+                ],
+                mcqOptions: [
+                    "Vous savez quelle heure il est ?",
+                    "Vous avez quel âge ?",
+                    "À quelle heure vous partez ?",
+                    "Quand vous avez l'heure ?"
+                ],
+                hint: "'Vous avez l'heure ?' là cách hỏi lịch sự để biết bây giờ là mấy giờ.",
+                translation: "Bạn có biết bây giờ là mấy giờ không? (Diễn đạt khác của: Bạn có đồng hồ/biết giờ không?)",
+                structure: "Vous savez + quelle heure il est ? / Quelle heure est-il ?",
+                interrogativeWord: "Quelle heure (mấy giờ).",
+                grammarRules: "Lưu ý trong câu hỏi gián tiếp 'Vous savez quelle heure il est ?', ta không đảo ngữ 'est-il' mà giữ trật tự 'il est'. Hoặc dùng trực tiếp 'Quelle heure est-il ?'.",
+                commonMistakes: "Đảo ngữ sai trong câu gián tiếp (viết 'Vous savez quelle heure est-il ?')."
+            },
+            {
+                id: "L13_C6_2",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 6)",
+                consigne: "Dites la même chose, mais d'une autre manière.",
+                exemple: "Vous arrivez à quelle heure ? → Vous arrivez quand ?",
+                categories: ["cat4", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. Tu vas à la banque ce matin ou cet après-midi ?",
+                givenAnswer: "",
+                correctAnswer: "Tu vas à la banque quand ?",
+                acceptedAnswers: [
+                    "Tu vas à la banque quand ?",
+                    "Quand est-ce que tu vas à la banque ?",
+                    "Quand vas-tu à la banque ?",
+                    "Tu vas quand à la banque ?"
+                ],
+                mcqOptions: [
+                    "Tu vas à la banque quand ?",
+                    "Tu vas à la banque où ?",
+                    "Tu vas à la banque comment ?",
+                    "Tu vas à la banque pourquoi ?"
+                ],
+                hint: "'ce matin ou cet après-midi' (sáng nay hay chiều nay) là câu hỏi về thời gian -> dùng 'quand'.",
+                translation: "Khi nào bạn đi ngân hàng?",
+                structure: "Tu vas à la banque + quand ? (hoặc Quand est-ce que tu vas à la banque ?)",
+                interrogativeWord: "Quand (khi nào) – thay thế cho câu hỏi lựa chọn về mốc thời gian.",
+                grammarRules: "Thay cụm từ chỉ thời gian 'ce matin ou cet après-midi' bằng từ để hỏi 'quand' (khi nào).",
+                commonMistakes: "Dùng 'À quelle heure' (quá hẹp vì sáng/chiều là buổi trong ngày, dùng 'quand' chính xác nhất)."
+            },
+            {
+                id: "L13_C6_3",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 6)",
+                consigne: "Dites la même chose, mais d'une autre manière.",
+                exemple: "Vous arrivez à quelle heure ? → Vous arrivez quand ?",
+                categories: ["cat4", "cat5"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "3. Un billet pour l'avion de dix-huit heures, s'il vous plaît.",
+                givenAnswer: "",
+                correctAnswer: "Je voudrais un billet pour l'avion de quelle heure ?",
+                acceptedAnswers: [
+                    "Je voudrais un billet pour l'avion de quelle heure ?",
+                    "Un billet pour quel avion, s'il vous plaît ?",
+                    "Je voudrais un billet pour l'avion de 18h, s'il vous plaît.",
+                    "Je voudrais un billet pour l'avion de dix-huit heures, s'il vous plaît."
+                ],
+                mcqOptions: [
+                    "Je voudrais un billet pour l'avion de quelle heure ?",
+                    "Combien coûte le billet d'avion ?",
+                    "Où est l'avion de dix-huit heures ?",
+                    "Comment est l'avion de dix-huit heures ?"
+                ],
+                hint: "Diễn đạt lại lời yêu cầu mua vé máy bay chuyến 18h bằng cách lịch sự ('Je voudrais...') hoặc đặt câu hỏi về giờ chuyến bay.",
+                translation: "Tôi muốn một vé cho chuyến bay lúc mấy giờ / chuyến 18 giờ, làm ơn.",
+                structure: "Je voudrais un billet pour l'avion de... / Un billet pour quel avion ?",
+                interrogativeWord: "Quelle heure / Quel avion.",
+                grammarRules: "Trong bài tập chuyển đổi cách diễn đạt này, có thể chuyển thành câu hỏi giờ bay ('...l'avion de quelle heure ?') hoặc hỏi chọn chuyến ('Un billet pour quel avion ?').",
+                commonMistakes: "Viết sai chính tả 'voudrais' hoặc 'billet'."
+            },
+            {
+                id: "L13_C6_4",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 6)",
+                consigne: "Dites la même chose, mais d'une autre manière.",
+                exemple: "Vous arrivez à quelle heure ? → Vous arrivez quand ?",
+                categories: ["cat3", "cat4"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. Le train de neuf heures sept, il est complet ?",
+                givenAnswer: "",
+                correctAnswer: "Est-ce que le train de neuf heures sept est complet ?",
+                acceptedAnswers: [
+                    "Est-ce que le train de neuf heures sept est complet ?",
+                    "Le train de neuf heures sept est-il complet ?",
+                    "Le train de neuf heures sept est complet ?"
+                ],
+                mcqOptions: [
+                    "Est-ce que le train de neuf heures sept est complet ?",
+                    "Quand est-ce que le train de neuf heures sept est complet ?",
+                    "Où est-ce que le train de neuf heures sept est complet ?",
+                    "Comment est-ce que le train de neuf heures sept est complet ?"
+                ],
+                hint: "Câu gốc dùng ngữ điệu văn nói có lặp đại từ 'il'. Hãy chuyển sang cấu trúc chuẩn với 'Est-ce que...'.",
+                translation: "Chuyến tàu lúc 9 giờ 7 phút đã hết chỗ chưa ạ?",
+                structure: "Est-ce que + le train de neuf heures sept + est complet ?",
+                interrogativeWord: "Est-ce que – chuyển câu hỏi ngữ điệu sang câu hỏi chuẩn mực.",
+                grammarRules: "Khi chuyển từ văn nói ('Le train..., il est complet ?') sang cấu trúc 'Est-ce que', ta bỏ đại từ lặp 'il' đi để tránh lặp chủ ngữ.",
+                commonMistakes: "Giữ lại đại từ 'il' (viết thừa thành 'Est-ce que le train de neuf heures sept il est complet ?')."
+            },
+            {
+                id: "L13_C6_5",
+                lesson: "L13",
+                source: "Cahier d'exercices (p. 26, Ex. 6)",
+                consigne: "Dites la même chose, mais d'une autre manière.",
+                exemple: "Vous arrivez à quelle heure ? → Vous arrivez quand ?",
+                categories: ["cat3", "cat4"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "5. Ils partent quand ?",
+                givenAnswer: "",
+                correctAnswer: "À quel moment est-ce qu'ils partent ?",
+                acceptedAnswers: [
+                    "À quel moment est-ce qu'ils partent ?",
+                    "Quand est-ce qu'ils partent ?",
+                    "Quand partent-ils ?",
+                    "À quelle heure est-ce qu'ils partent ?",
+                    "Ils partent à quel moment ?"
+                ],
+                mcqOptions: [
+                    "À quel moment est-ce qu'ils partent ?",
+                    "Où est-ce qu'ils partent ?",
+                    "Comment est-ce qu'ils partent ?",
+                    "Pourquoi est-ce qu'ils partent ?"
+                ],
+                hint: "Thay 'quand' bằng 'À quel moment' hoặc 'À quelle heure', kết hợp với 'est-ce qu'ils partent ?'.",
+                translation: "Vào lúc nào thì họ khởi hành?",
+                structure: "À quel moment / Quand + est-ce qu' + ils partent ?",
+                interrogativeWord: "À quel moment / Quand (vào lúc nào / khi nào).",
+                grammarRules: "'Quand' đặt ở cuối câu (văn nói) có thể chuyển lên đầu câu kèm 'est-ce qu'' hoặc thay bằng 'À quel moment' (vào lúc nào).",
+                commonMistakes: "Quên rút gọn 'que + ils' thành 'qu'ils' (viết sai thành 'est-ce que ils')."
+            },
+
+            // =========================================================================
+            // LEÇON 14 – À Londres
+            // =========================================================================
+            // 1. Cahier d'exercices - p. 29, Ex. 4
+            {
+                id: "L14_C4_1",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 29, Ex. 4)",
+                consigne: "Trouvez les questions. Utilisez est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "1. – Ils arrivent à quatre heures.",
+                givenAnswer: "Ils arrivent à quatre heures.",
+                correctAnswer: "À quelle heure est-ce qu'ils arrivent ?",
+                acceptedAnswers: [
+                    "À quelle heure est-ce qu'ils arrivent ?",
+                    "Quand est-ce qu'ils arrivent ?"
+                ],
+                mcqOptions: [
+                    "À quelle heure est-ce qu'ils arrivent ?",
+                    "À quelle heure est-ce que ils arrivent ?",
+                    "Quelle heure est-ce qu'ils arrivent ?",
+                    "Où est-ce qu'ils arrivent ?"
+                ],
+                hint: "Hỏi giờ cụ thể ('à quatre heures' -> 'À quelle heure') và dùng 'est-ce qu'ils arrivent ?'.",
+                translation: "Họ đến lúc mấy giờ? – Họ đến lúc 4 giờ.",
+                structure: "À quelle heure + est-ce qu' + ils arrivent ?",
+                interrogativeWord: "À quelle heure (vào lúc mấy giờ).",
+                grammarRules: "Công thức bắt buộc: Mot interrogatif + est-ce que + sujet + verbe. Trước nguyên âm 'i' của 'ils', 'que' rút gọn thành 'qu''.",
+                commonMistakes: "Không viết tắt 'est-ce que ils' thành 'est-ce qu'ils', hoặc thiếu giới từ 'À' ở đầu."
+            },
+            {
+                id: "L14_C4_2",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 29, Ex. 4)",
+                consigne: "Trouvez les questions. Utilisez est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. – Je vais à Paris.",
+                givenAnswer: "Je vais à Paris.",
+                correctAnswer: "Où est-ce que tu vas ?",
+                acceptedAnswers: [
+                    "Où est-ce que tu vas ?",
+                    "Où est-ce que vous allez ?"
+                ],
+                mcqOptions: [
+                    "Où est-ce que tu vas ?",
+                    "Où est-ce que je vais ?",
+                    "Quand est-ce que tu vas ?",
+                    "Comment est-ce que tu vas ?"
+                ],
+                hint: "Câu trả lời chỉ địa điểm ('à Paris' -> 'Où'). Chủ ngữ 'Je' đổi thành 'tu' (hoặc 'vous') trong câu hỏi.",
+                translation: "Bạn đi đâu vậy? – Tôi đi Paris.",
+                structure: "Où + est-ce que + tu vas ?",
+                interrogativeWord: "Où (ở đâu / đi đâu).",
+                grammarRules: "Đổi ngôi xưng hô: câu trả lời là 'Je vais', câu hỏi phải dùng 'tu vas' hoặc 'vous allez'.",
+                commonMistakes: "Giữ nguyên 'Je vais' trong câu hỏi hoặc chia sai 'tu va' (thiếu 's')."
+            },
+            {
+                id: "L14_C4_3",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 29, Ex. 4)",
+                consigne: "Trouvez les questions. Utilisez est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. – Le samedi et le dimanche ? Nous travaillons.",
+                givenAnswer: "Le samedi et le dimanche ? Nous travaillons.",
+                correctAnswer: "Quand est-ce que vous travaillez ?",
+                acceptedAnswers: [
+                    "Quand est-ce que vous travaillez ?",
+                    "Qu'est-ce que vous faites le samedi et le dimanche ?",
+                    "Qu'est-ce que vous faites le week-end ?"
+                ],
+                mcqOptions: [
+                    "Quand est-ce que vous travaillez ?",
+                    "Où est-ce que vous travaillez ?",
+                    "Comment est-ce que vous travaillez ?",
+                    "Pourquoi est-ce que vous travaillez ?"
+                ],
+                hint: "Câu trả lời nhấn mạnh vào thời gian ('Le samedi et le dimanche' = Thứ Bảy và Chủ Nhật -> 'Quand'). 'Nous' đổi thành 'vous'.",
+                translation: "Khi nào các bạn làm việc? – Thứ Bảy và Chủ Nhật à? Chúng tôi làm việc.",
+                structure: "Quand + est-ce que + vous travaillez ?",
+                interrogativeWord: "Quand (khi nào) – hỏi thời gian.",
+                grammarRules: "Chủ ngữ 'Nous' trong câu trả lời tương ứng với 'vous' trong câu hỏi: 'vous travaillez'.",
+                commonMistakes: "Chia sai đuôi động từ 'vous travailler' thay vì 'vous travaillez'."
+            },
+            {
+                id: "L14_C4_4",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 29, Ex. 4)",
+                consigne: "Trouvez les questions. Utilisez est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. – Elle part en train.",
+                givenAnswer: "Elle part en train.",
+                correctAnswer: "Comment est-ce qu'elle part ?",
+                acceptedAnswers: [
+                    "Comment est-ce qu'elle part ?"
+                ],
+                mcqOptions: [
+                    "Comment est-ce qu'elle part ?",
+                    "Comment est-ce que elle part ?",
+                    "Où est-ce qu'elle part ?",
+                    "Quand est-ce qu'elle part ?"
+                ],
+                hint: "'en train' (bằng tàu hỏa) là phương tiện di chuyển -> dùng 'Comment'. Nhớ rút gọn 'est-ce qu'elle'.",
+                translation: "Cô ấy đi bằng phương tiện gì? – Cô ấy đi bằng tàu hỏa.",
+                structure: "Comment + est-ce qu' + elle part ?",
+                interrogativeWord: "Comment (bằng cách nào / phương tiện gì).",
+                grammarRules: "Trước nguyên âm 'e' của 'elle', 'est-ce que' bắt buộc rút gọn thành 'est-ce qu''.",
+                commonMistakes: "Viết 'est-ce que elle' không có dấu lược âm."
+            },
+
+            // 2. Cahier d'exercices - p. 30, Ex. 9
+            {
+                id: "L14_C9_1",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 30, Ex. 9)",
+                consigne: "Trouvez les questions avec est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "1. – Elle est photographe.",
+                givenAnswer: "Elle est photographe.",
+                correctAnswer: "Qu'est-ce qu'elle fait comme métier ?",
+                acceptedAnswers: [
+                    "Qu'est-ce qu'elle fait comme métier ?",
+                    "Qu'est-ce qu'elle fait dans la vie ?",
+                    "Quel est son métier ?"
+                ],
+                mcqOptions: [
+                    "Qu'est-ce qu'elle fait comme métier ?",
+                    "Qui est-ce qu'elle est ?",
+                    "Comment est-ce qu'elle est ?",
+                    "Où est-ce qu'elle travaille ?"
+                ],
+                hint: "Câu trả lời nói về nghề nghiệp ('photographe' = nhiếp ảnh gia). Dùng 'Qu'est-ce qu'elle fait... ?'.",
+                translation: "Cô ấy làm nghề gì? – Cô ấy là nhiếp ảnh gia.",
+                structure: "Qu'est-ce qu' + elle fait + comme métier / dans la vie ?",
+                interrogativeWord: "Qu'est-ce que (cái gì) – dùng để hỏi nghề nghiệp.",
+                grammarRules: "Cách hỏi nghề nghiệp phổ biến trình độ A1 có chứa 'est-ce que': 'Qu'est-ce qu'elle fait comme métier ?' hoặc 'Qu'est-ce qu'elle fait dans la vie ?'.",
+                commonMistakes: "Dùng 'Comment est-elle ?' (câu này hỏi tính cách/ngoại hình, không hỏi nghề nghiệp)."
+            },
+            {
+                id: "L14_C9_2",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 30, Ex. 9)",
+                consigne: "Trouvez les questions avec est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. – Elle travaille trois jours par semaine.",
+                givenAnswer: "Elle travaille trois jours par semaine.",
+                correctAnswer: "Combien de jours par semaine est-ce qu'elle travaille ?",
+                acceptedAnswers: [
+                    "Combien de jours par semaine est-ce qu'elle travaille ?",
+                    "Combien de jours est-ce qu'elle travaille par semaine ?",
+                    "Combien de jours est-ce qu'elle travaille ?"
+                ],
+                mcqOptions: [
+                    "Combien de jours par semaine est-ce qu'elle travaille ?",
+                    "Combien jours par semaine est-ce qu'elle travaille ?",
+                    "Quand est-ce qu'elle travaille ?",
+                    "Comment est-ce qu'elle travaille ?"
+                ],
+                hint: "'trois jours par semaine' (3 ngày mỗi tuần) là số lượng ngày -> dùng 'Combien de jours...'.",
+                translation: "Cô ấy làm việc bao nhiêu ngày một tuần? – Cô ấy làm việc 3 ngày một tuần.",
+                structure: "Combien de jours (par semaine) + est-ce qu' + elle travaille ?",
+                interrogativeWord: "Combien de (bao nhiêu) – hỏi số lượng.",
+                grammarRules: "Sau 'Combien de' là danh từ số nhiều 'jours'. Nhớ rút gọn 'est-ce qu'elle'.",
+                commonMistakes: "Thiếu giới từ 'de' sau 'Combien' hoặc quên chữ 's' ở 'jours'."
+            },
+            {
+                id: "L14_C9_3",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 30, Ex. 9)",
+                consigne: "Trouvez les questions avec est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. – Nous partons mercredi.",
+                givenAnswer: "Nous partons mercredi.",
+                correctAnswer: "Quand est-ce que nous partons ?",
+                acceptedAnswers: [
+                    "Quand est-ce que nous partons ?",
+                    "Quand est-ce que vous partez ?",
+                    "Quel jour est-ce que vous partez ?",
+                    "Quel jour est-ce que nous partons ?"
+                ],
+                mcqOptions: [
+                    "Quand est-ce que nous partons ?",
+                    "Où est-ce que nous partons ?",
+                    "Comment est-ce que nous partons ?",
+                    "Pourquoi est-ce que nous partons ?"
+                ],
+                hint: "'mercredi' (Thứ Tư) là thời gian -> dùng 'Quand' (hoặc 'Quel jour').",
+                translation: "Khi nào chúng ta khởi hành? – Chúng ta khởi hành vào thứ Tư.",
+                structure: "Quand + est-ce que + nous partons / vous partez ?",
+                interrogativeWord: "Quand (khi nào).",
+                grammarRules: "Có thể giữ nguyên ngôi 'nous' (người trong nhóm tự hỏi nhau: 'Quand est-ce que nous partons ?') hoặc đổi sang 'vous' ('Quand est-ce que vous partez ?').",
+                commonMistakes: "Chia sai động từ 'partir' với 'nous' (viết 'partez' thay vì 'partons')."
+            },
+            {
+                id: "L14_C9_4",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 30, Ex. 9)",
+                consigne: "Trouvez les questions avec est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. – J'y vais seulement le jeudi.",
+                givenAnswer: "J'y vais seulement le jeudi.",
+                correctAnswer: "Quand est-ce que tu y vas ?",
+                acceptedAnswers: [
+                    "Quand est-ce que tu y vas ?",
+                    "Quand est-ce que vous y allez ?",
+                    "Quel jour est-ce que tu y vas ?"
+                ],
+                mcqOptions: [
+                    "Quand est-ce que tu y vas ?",
+                    "Où est-ce que tu y vas ?",
+                    "Quand est-ce que tu vas y ?",
+                    "Comment est-ce que tu y vas ?"
+                ],
+                hint: "'le jeudi' (vào thứ Năm) chỉ thời gian -> dùng 'Quand'. Giữ lại đại từ 'y' trước động từ 'vas'.",
+                translation: "Khi nào bạn đến đó? – Tôi chỉ đến đó vào thứ Năm thôi.",
+                structure: "Quand + est-ce que + tu + y + vas ?",
+                interrogativeWord: "Quand (khi nào).",
+                grammarRules: "Đại từ 'y' (thay thế cho địa điểm đã nhắc tới) luôn đứng ngay trước động từ được chia ('tu y vas' / 'vous y allez').",
+                commonMistakes: "Đặt sai vị trí của 'y' (viết 'tu vas y') hoặc bỏ mất 'y'."
+            },
+            {
+                id: "L14_C9_5",
+                lesson: "L14",
+                source: "Cahier d'exercices (p. 30, Ex. 9)",
+                consigne: "Trouvez les questions avec est-ce que.",
+                exemple: "",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "5. – Ils travaillent à Paris.",
+                givenAnswer: "Ils travaillent à Paris.",
+                correctAnswer: "Où est-ce qu'ils travaillent ?",
+                acceptedAnswers: [
+                    "Où est-ce qu'ils travaillent ?"
+                ],
+                mcqOptions: [
+                    "Où est-ce qu'ils travaillent ?",
+                    "Où est-ce que ils travaillent ?",
+                    "Quand est-ce qu'ils travaillent ?",
+                    "Comment est-ce qu'ils travaillent ?"
+                ],
+                hint: "'à Paris' là địa điểm -> dùng 'Où'. Nhớ viết tắt 'est-ce qu'ils'.",
+                translation: "Họ làm việc ở đâu? – Họ làm việc ở Paris.",
+                structure: "Où + est-ce qu' + ils travaillent ?",
+                interrogativeWord: "Où (ở đâu).",
+                grammarRules: "Động từ 'travailler' chia với 'ils': 'ils travaillent'. Nhớ rút gọn 'que + ils' -> 'qu'ils'.",
+                commonMistakes: "Quên rút gọn 'est-ce qu'ils' hoặc thiếu dấu huyền trên 'Où'."
+            },
+
+            // =========================================================================
+            // LEÇON 15 – Le dimanche matin
+            // =========================================================================
+            {
+                id: "L15_C10_1",
+                lesson: "L15",
+                source: "Cahier d'exercices (p. 33, Ex. 10)",
+                consigne: "Trouvez les questions. Utilisez tu.",
+                exemple: "Le dimanche, je me lève à dix ou onze heures. → À quelle heure est-ce que tu te lèves le dimanche ?",
+                categories: ["cat2", "cat3"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "1. – Non, je prends mon petit déjeuner d'abord et, après, je me lave.",
+                givenAnswer: "Non, je prends mon petit déjeuner d'abord et, après, je me lave.",
+                correctAnswer: "Est-ce que tu te laves avant de prendre ton petit déjeuner ?",
+                acceptedAnswers: [
+                    "Est-ce que tu te laves avant de prendre ton petit déjeuner ?",
+                    "Tu te laves avant de prendre ton petit déjeuner ?",
+                    "Est-ce que tu te laves d'abord ?"
+                ],
+                mcqOptions: [
+                    "Est-ce que tu te laves avant de prendre ton petit déjeuner ?",
+                    "À quelle heure est-ce que tu te laves ?",
+                    "Est-ce que tu te lève avant de prendre ton petit déjeuner ?",
+                    "Est-ce que je me lave avant de prendre mon petit déjeuner ?"
+                ],
+                hint: "Câu trả lời bắt đầu bằng 'Non' (Không, tôi ăn sáng trước rồi sau đó mới tắm rửa). Dùng 'Est-ce que tu te laves... ?'.",
+                translation: "Bạn có tắm rửa trước khi ăn sáng không? – Không, tôi ăn sáng trước rồi sau đó mới tắm rửa.",
+                structure: "Est-ce que + tu te laves + avant de prendre ton petit déjeuner ?",
+                interrogativeWord: "Est-ce que – câu hỏi Có/Không (Yes/No).",
+                grammarRules: "Động từ phản thân 'se laver' chia với 'tu' là 'tu te laves' (có đuôi -s). Tính từ sở hữu 'mon' đổi thành 'ton' khi hỏi với 'tu'.",
+                commonMistakes: "Chia sai động từ phản thân (viết 'tu te lave' thiếu 's' hoặc quên đại từ 'te')."
+            },
+            {
+                id: "L15_C10_2",
+                lesson: "L15",
+                source: "Cahier d'exercices (p. 33, Ex. 10)",
+                consigne: "Trouvez les questions. Utilisez tu.",
+                exemple: "Le dimanche, je me lève à dix ou onze heures. → À quelle heure est-ce que tu te lèves le dimanche ?",
+                categories: ["cat2", "cat3"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. – Oui, le dimanche après-midi, je me repose.",
+                givenAnswer: "Oui, le dimanche après-midi, je me repose.",
+                correctAnswer: "Est-ce que tu te reposes le dimanche après-midi ?",
+                acceptedAnswers: [
+                    "Est-ce que tu te reposes le dimanche après-midi ?",
+                    "Tu te reposes le dimanche après-midi ?",
+                    "Le dimanche après-midi, est-ce que tu te reposes ?"
+                ],
+                mcqOptions: [
+                    "Est-ce que tu te reposes le dimanche après-midi ?",
+                    "Quand est-ce que tu te reposes ?",
+                    "Est-ce que tu te repose le dimanche après-midi ?",
+                    "Comment est-ce que tu te reposes ?"
+                ],
+                hint: "Câu trả lời bắt đầu bằng 'Oui' -> câu hỏi Có/Không với 'Est-ce que tu te reposes... ?'.",
+                translation: "Chiều Chủ Nhật bạn có nghỉ ngơi không? – Có, chiều Chủ Nhật tôi nghỉ ngơi.",
+                structure: "Est-ce que + tu te reposes + le dimanche après-midi ?",
+                interrogativeWord: "Est-ce que – câu hỏi Có/Không.",
+                grammarRules: "Động từ phản thân 'se reposer' chia với 'tu' là 'tu te reposes' (có đuôi -s).",
+                commonMistakes: "Dùng từ để hỏi 'Quand' (nếu hỏi 'Quand' thì câu trả lời không bắt đầu bằng 'Oui')."
+            },
+            {
+                id: "L15_C10_3",
+                lesson: "L15",
+                source: "Cahier d'exercices (p. 33, Ex. 10)",
+                consigne: "Trouvez les questions. Utilisez tu.",
+                exemple: "Le dimanche, je me lève à dix ou onze heures. → À quelle heure est-ce que tu te lèves le dimanche ?",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. – La semaine, vers six heures et demie.",
+                givenAnswer: "La semaine, vers six heures et demie.",
+                correctAnswer: "À quelle heure est-ce que tu te lèves pendant la semaine ?",
+                acceptedAnswers: [
+                    "À quelle heure est-ce que tu te lèves pendant la semaine ?",
+                    "À quelle heure est-ce que tu te lèves la semaine ?",
+                    "À quelle heure tu te lèves la semaine ?",
+                    "Et la semaine, à quelle heure est-ce que tu te lèves ?"
+                ],
+                mcqOptions: [
+                    "À quelle heure est-ce que tu te lèves pendant la semaine ?",
+                    "Quelle heure est-ce que tu te lèves la semaine ?",
+                    "À quelle heure est-ce que tu te lève la semaine ?",
+                    "Quand est-ce que tu te lèves la semaine ?"
+                ],
+                hint: "Tiếp nối câu ví dụ ('Le dimanche, je me lève à...'), câu này hỏi giờ thức dậy trong tuần ('vers six heures et demie').",
+                translation: "Trong tuần thì mấy giờ bạn thức dậy? – Trong tuần thì khoảng 6 giờ rưỡi.",
+                structure: "À quelle heure + est-ce que + tu te lèves + (pendant) la semaine ?",
+                interrogativeWord: "À quelle heure (vào lúc mấy giờ).",
+                grammarRules: "Động từ phản thân 'se lever' có biến đổi trọng âm ở ngôi 'tu': 'tu te lèves' (có dấu huyền è và đuôi -s).",
+                commonMistakes: "Quên dấu huyền trên chữ 'è' ('tu te leves') hoặc thiếu giới từ 'À' đầu câu."
+            },
+            {
+                id: "L15_C10_4",
+                lesson: "L15",
+                source: "Cahier d'exercices (p. 33, Ex. 10)",
+                consigne: "Trouvez les questions. Utilisez tu.",
+                exemple: "Le dimanche, je me lève à dix ou onze heures. → À quelle heure est-ce que tu te lèves le dimanche ?",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. – Le tennis, le lundi soir. Et la natation, le samedi matin.",
+                givenAnswer: "Le tennis, le lundi soir. Et la natation, le samedi matin.",
+                correctAnswer: "Quels sports est-ce que tu pratiques ?",
+                acceptedAnswers: [
+                    "Quels sports est-ce que tu pratiques ?",
+                    "Quel sport est-ce que tu pratiques ?",
+                    "Qu'est-ce que tu fais comme sport ?",
+                    "Quels sports est-ce que tu fais ?"
+                ],
+                mcqOptions: [
+                    "Quels sports est-ce que tu pratiques ?",
+                    "Quelles sports est-ce que tu pratiques ?",
+                    "Quand est-ce que tu pratiques le tennis ?",
+                    "Comment est-ce que tu pratiques le sport ?"
+                ],
+                hint: "Câu trả lời liệt kê 2 môn thể thao ('Le tennis' và 'la natation') và thời gian tập -> hỏi 'Bạn chơi những môn thể thao nào?'.",
+                translation: "Bạn tập những môn thể thao nào? – Quần vợt vào tối thứ Hai. Và bơi lội vào sáng thứ Bảy.",
+                structure: "Quels sports + est-ce que + tu pratiques / fais ?",
+                interrogativeWord: "Quels sports (những môn thể thao nào) – 'le sport' là giống đực, số nhiều dùng 'Quels'.",
+                grammarRules: "Có thể dùng động từ 'pratiquer' (tu pratiques) hoặc 'faire' (tu fais). Danh từ 'sport' giống đực số nhiều đi với 'Quels'.",
+                commonMistakes: "Dùng sai giống 'Quelles sports' hoặc quên chia đuôi -s của 'tu pratiques'."
+            },
+            {
+                id: "L15_C10_5",
+                lesson: "L15",
+                source: "Cahier d'exercices (p. 33, Ex. 10)",
+                consigne: "Trouvez les questions. Utilisez tu.",
+                exemple: "Le dimanche, je me lève à dix ou onze heures. → À quelle heure est-ce que tu te lèves le dimanche ?",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "5. – Je suis au bureau de neuf heures à midi et de deux heures à cinq heures.",
+                givenAnswer: "Je suis au bureau de neuf heures à midi et de deux heures à cinq heures.",
+                correctAnswer: "À quelles heures est-ce que tu travailles ?",
+                acceptedAnswers: [
+                    "À quelles heures est-ce que tu travailles ?",
+                    "Quels sont tes horaires de travail ?",
+                    "À quelle heure est-ce que tu travailles ?",
+                    "À quelles heures est-ce que tu es au bureau ?"
+                ],
+                mcqOptions: [
+                    "À quelles heures est-ce que tu travailles ?",
+                    "À quels heures est-ce que tu travailles ?",
+                    "Où est-ce que tu travailles ?",
+                    "Quelle heure est-il ?"
+                ],
+                hint: "Câu trả lời nêu khung giờ làm việc ở văn phòng ('de neuf heures à midi et de deux heures à cinq heures').",
+                translation: "Bạn làm việc vào những khung giờ nào? – Tôi ở văn phòng từ 9 giờ đến trưa và từ 2 giờ đến 5 giờ.",
+                structure: "À quelles heures + est-ce que + tu travailles ?",
+                interrogativeWord: "À quelles heures (vào những giờ nào) – 'heure' là giống cái, số nhiều dùng 'quelles'.",
+                grammarRules: "Vì có nhiều mốc giờ (từ... đến...), ta dùng dạng số nhiều 'À quelles heures' hoặc hỏi 'Quels sont tes horaires ?'.",
+                commonMistakes: "Viết 'À quels heures' (sai giống của 'heure' là giống cái)."
+            },
+
+            // =========================================================================
+            // LEÇON 17 – On fait des crêpes ?
+            // =========================================================================
+            {
+                id: "L17_C6_1",
+                lesson: "L17",
+                source: "Cahier d'exercices (p. 37, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "– Je bois du lait et du café. → – Qu'est-ce que vous buvez le matin ?",
+                categories: ["cat2"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "1. – Nous mangeons du pain, du beurre et de la confiture.",
+                givenAnswer: "Nous mangeons du pain, du beurre et de la confiture.",
+                correctAnswer: "Qu'est-ce que vous mangez au petit déjeuner ?",
+                acceptedAnswers: [
+                    "Qu'est-ce que vous mangez au petit déjeuner ?",
+                    "Qu'est-ce que vous mangez le matin ?",
+                    "Qu'est-ce que vous mangez ?"
+                ],
+                mcqOptions: [
+                    "Qu'est-ce que vous mangez au petit déjeuner ?",
+                    "Qu'est-ce que vous buvez au petit déjeuner ?",
+                    "Est-ce que vous mangez du pain ?",
+                    "Quand est-ce que vous mangez ?"
+                ],
+                hint: "Bánh mì, bơ và mứt ('du pain, du beurre et de la confiture') là đồ ăn sáng. Động từ 'manger' chia với 'vous' là 'mangez'.",
+                translation: "Các bạn ăn gì vào bữa sáng? – Chúng tôi ăn bánh mì, bơ và mứt.",
+                structure: "Qu'est-ce que + vous mangez + au petit déjeuner ?",
+                interrogativeWord: "Qu'est-ce que (cái gì) – hỏi tân ngữ trực tiếp chỉ đồ ăn.",
+                grammarRules: "Chủ ngữ 'Nous' trong câu trả lời đổi thành 'vous' trong câu hỏi. Động từ 'manger' với 'vous': 'vous mangez' (không có 'o' như 'nous mangeons').",
+                commonMistakes: "Viết nhầm 'vous mangeoz' hoặc dùng động từ 'buvez' (uống) thay vì 'mangez' (ăn)."
+            },
+            {
+                id: "L17_C6_2",
+                lesson: "L17",
+                source: "Cahier d'exercices (p. 37, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "– Je bois du lait et du café. → – Qu'est-ce que vous buvez le matin ?",
+                categories: ["cat2"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. – Au déjeuner, ils boivent de l'eau.",
+                givenAnswer: "Au déjeuner, ils boivent de l'eau.",
+                correctAnswer: "Qu'est-ce qu'ils boivent au déjeuner ?",
+                acceptedAnswers: [
+                    "Qu'est-ce qu'ils boivent au déjeuner ?",
+                    "Au déjeuner, qu'est-ce qu'ils boivent ?",
+                    "Ils boivent quoi au déjeuner ?"
+                ],
+                mcqOptions: [
+                    "Qu'est-ce qu'ils boivent au déjeuner ?",
+                    "Qu'est-ce que ils boivent au déjeuner ?",
+                    "Qu'est-ce qu'ils mangent au déjeuner ?",
+                    "Est-ce qu'ils boivent de l'eau ?"
+                ],
+                hint: "Hỏi họ uống gì vào bữa trưa ('Au déjeuner'). Giữ nguyên chủ ngữ 'ils' và động từ 'boivent'.",
+                translation: "Vào bữa trưa họ uống gì? – Vào bữa trưa, họ uống nước lọc.",
+                structure: "Qu'est-ce qu' + ils boivent + au déjeuner ?",
+                interrogativeWord: "Qu'est-ce que (cái gì) – rút gọn thành 'Qu'est-ce qu'' trước 'ils'.",
+                grammarRules: "Động từ bất quy tắc 'boire' chia ở ngôi 'ils' là 'ils boivent'. Nhớ viết tắt 'Qu'est-ce qu'ils'.",
+                commonMistakes: "Viết 'Qu'est-ce que ils' không lược âm."
+            },
+            {
+                id: "L17_C6_3",
+                lesson: "L17",
+                source: "Cahier d'exercices (p. 37, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "– Je bois du lait et du café. → – Qu'est-ce que vous buvez le matin ?",
+                categories: ["cat2"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. – Au dîner, nous mangeons des légumes et du fromage.",
+                givenAnswer: "Au dîner, nous mangeons des légumes et du fromage.",
+                correctAnswer: "Qu'est-ce que vous mangez au dîner ?",
+                acceptedAnswers: [
+                    "Qu'est-ce que vous mangez au dîner ?",
+                    "Au dîner, qu'est-ce que vous mangez ?",
+                    "Vous mangez quoi au dîner ?"
+                ],
+                mcqOptions: [
+                    "Qu'est-ce que vous mangez au dîner ?",
+                    "Qu'est-ce que nous mangeons au dîner ?",
+                    "Quand est-ce que vous mangez au dîner ?",
+                    "Est-ce que vous mangez des légumes ?"
+                ],
+                hint: "Hỏi ăn gì vào bữa tối ('Au dîner'). Đổi 'nous mangeons' thành 'vous mangez'.",
+                translation: "Các bạn ăn gì vào bữa tối? – Vào bữa tối, chúng tôi ăn rau và phô mai.",
+                structure: "Qu'est-ce que + vous mangez + au dîner ?",
+                interrogativeWord: "Qu'est-ce que (cái gì).",
+                grammarRules: "Đổi ngôi 'nous' -> 'vous'. Nhớ dấu mũ trên chữ 'î' của 'dîner'.",
+                commonMistakes: "Giữ nguyên 'nous mangeons' hoặc chia sai 'vous mangeons'."
+            },
+            {
+                id: "L17_C6_4",
+                lesson: "L17",
+                source: "Cahier d'exercices (p. 37, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "– Je bois du lait et du café. → – Qu'est-ce que vous buvez le matin ?",
+                categories: ["cat2", "cat3", "cat5"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. – Nous mangeons du poisson une fois par semaine.",
+                givenAnswer: "Nous mangeons du poisson une fois par semaine.",
+                correctAnswer: "À quelle fréquence est-ce que vous mangez du poisson ?",
+                acceptedAnswers: [
+                    "À quelle fréquence est-ce que vous mangez du poisson ?",
+                    "Quand est-ce que vous mangez du poisson ?",
+                    "Combien de fois par semaine est-ce que vous mangez du poisson ?"
+                ],
+                mcqOptions: [
+                    "À quelle fréquence est-ce que vous mangez du poisson ?",
+                    "Qu'est-ce que vous mangez une fois par semaine ?",
+                    "Où est-ce que vous mangez du poisson ?",
+                    "Est-ce que vous mangez du poisson ?"
+                ],
+                hint: "'une fois par semaine' (một lần một tuần) là tần suất -> dùng 'À quelle fréquence' (hoặc 'Quand' / 'Combien de fois par semaine').",
+                translation: "Các bạn ăn cá với tần suất như thế nào? – Chúng tôi ăn cá một lần một tuần.",
+                structure: "À quelle fréquence + est-ce que + vous mangez du poisson ?",
+                interrogativeWord: "À quelle fréquence (bao lâu một lần / tần suất nào) – 'fréquence' là giống cái nên dùng 'quelle'.",
+                grammarRules: "Để hỏi mức độ thường xuyên ('une fois par semaine'), dùng 'À quelle fréquence... ?' hoặc 'Combien de fois par semaine... ?'. Cũng có thể dùng 'Quand... ?'.",
+                commonMistakes: "Dùng 'Qu'est-ce que' (sẽ hỏi 'ăn gì' chứ không hỏi tần suất)."
+            },
+            {
+                id: "L17_C6_5",
+                lesson: "L17",
+                source: "Cahier d'exercices (p. 37, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "– Je bois du lait et du café. → – Qu'est-ce que vous buvez le matin ?",
+                categories: ["cat2", "cat3"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "5. – Nous ne buvons pas de café au déjeuner.",
+                givenAnswer: "Nous ne buvons pas de café au déjeuner.",
+                correctAnswer: "Est-ce que vous buvez du café au déjeuner ?",
+                acceptedAnswers: [
+                    "Est-ce que vous buvez du café au déjeuner ?",
+                    "Vous buvez du café au déjeuner ?"
+                ],
+                mcqOptions: [
+                    "Est-ce que vous buvez du café au déjeuner ?",
+                    "Est-ce que vous buvez de café au déjeuner ?",
+                    "Qu'est-ce que vous buvez au déjeuner ?",
+                    "Pourquoi est-ce que vous ne buvez pas de café ?"
+                ],
+                hint: "Câu trả lời phủ định việc uống cà phê bữa trưa -> câu hỏi Có/Không: 'Est-ce que vous buvez du café... ?'. Lưu ý mạo từ bộ phận 'du café' ở câu khẳng định.",
+                translation: "Các bạn có uống cà phê vào bữa trưa không? – Chúng tôi không uống cà phê vào bữa trưa.",
+                structure: "Est-ce que + vous buvez + du café + au déjeuner ?",
+                interrogativeWord: "Est-ce que – câu hỏi Có/Không.",
+                grammarRules: "Quy tắc mạo từ bộ phận (article partitif):\n- Ở câu phủ định: 'pas de café'.\n- Khi chuyển về câu hỏi khẳng định: phải khôi phục lại mạo từ bộ phận 'du café' (vì 'le café' là giống đực).",
+                commonMistakes: "Giữ nguyên 'de café' trong câu hỏi (viết sai thành 'Est-ce que vous buvez de café ?')."
+            },
+            {
+                id: "L17_C6_6",
+                lesson: "L17",
+                source: "Cahier d'exercices (p. 37, Ex. 6)",
+                consigne: "Trouvez les questions.",
+                exemple: "– Je bois du lait et du café. → – Qu'est-ce que vous buvez le matin ?",
+                categories: ["cat2", "cat3"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "6. – Non, nous ne prenons pas de dessert.",
+                givenAnswer: "Non, nous ne prenons pas de dessert.",
+                correctAnswer: "Est-ce que vous prenez un dessert ?",
+                acceptedAnswers: [
+                    "Est-ce que vous prenez un dessert ?",
+                    "Vous prenez un dessert ?",
+                    "Est-ce que vous prenez du dessert ?"
+                ],
+                mcqOptions: [
+                    "Est-ce que vous prenez un dessert ?",
+                    "Est-ce que vous prenez de dessert ?",
+                    "Qu'est-ce que vous prenez comme dessert ?",
+                    "Est-ce que vous prenons un dessert ?"
+                ],
+                hint: "Câu trả lời bắt đầu bằng 'Non' -> câu hỏi Có/Không với 'Est-ce que vous prenez... ?'. Đổi 'de dessert' thành 'un dessert'.",
+                translation: "Các bạn có dùng món tráng miệng không? – Không, chúng tôi không dùng món tráng miệng.",
+                structure: "Est-ce que + vous prenez + un dessert ?",
+                interrogativeWord: "Est-ce que – câu hỏi Có/Không.",
+                grammarRules: "1. Động từ 'prendre' chia với 'vous' là 'vous prenez' (chỉ có 1 chữ 'n').\n2. Mạo từ bất định 'un' biến thành 'de' sau phủ định ('pas de dessert'), nên khi hỏi lại phải dùng 'un dessert'.",
+                commonMistakes: "Viết 'vous prennez' (thừa chữ 'n') hoặc giữ nguyên 'de dessert'."
+            },
+
+            // =========================================================================
+            // LEÇON 18 – Il est comment ?
+            // =========================================================================
+            // 1. Cahier d'exercices - p. 40, Ex. 5
+            {
+                id: "L18_C5_1",
+                lesson: "L18",
+                source: "Cahier d'exercices (p. 40, Ex. 5)",
+                consigne: "Transformez comme dans l'exemple.",
+                exemple: "Tu as fait quoi ? → Qu'est-ce que tu as fait ?",
+                categories: ["cat4", "cat6"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "1. Tu as acheté quoi ?",
+                givenAnswer: "",
+                correctAnswer: "Qu'est-ce que tu as acheté ?",
+                acceptedAnswers: [
+                    "Qu'est-ce que tu as acheté ?"
+                ],
+                mcqOptions: [
+                    "Qu'est-ce que tu as acheté ?",
+                    "Quoi est-ce que tu as acheté ?",
+                    "Qu'est-ce que tu as acheter ?",
+                    "Quel est-ce que tu as acheté ?"
+                ],
+                hint: "Từ để hỏi 'quoi' ở cuối câu khi chuyển lên đầu câu sẽ biến thành 'Qu'est-ce que...'. Giữ nguyên thì passé composé 'tu as acheté'.",
+                translation: "Bạn đã mua cái gì vậy?",
+                structure: "Qu'est-ce que + tu as acheté ? (Passé composé)",
+                interrogativeWord: "Qu'est-ce que (cái gì) – dạng chuẩn ở đầu câu của 'quoi'.",
+                grammarRules: "Trong tiếng Pháp, 'quoi' không bao giờ đứng một mình ở đầu câu hỏi trực tiếp; khi đưa lên đầu câu, 'quoi' bắt buộc đổi thành 'Qu'est-ce que'.",
+                commonMistakes: "Viết 'Quoi est-ce que tu as acheté ?' (sai) hoặc sai phân từ quá khứ 'acheter'."
+            },
+            {
+                id: "L18_C5_2",
+                lesson: "L18",
+                source: "Cahier d'exercices (p. 40, Ex. 5)",
+                consigne: "Transformez comme dans l'exemple.",
+                exemple: "Tu as fait quoi ? → Qu'est-ce que tu as fait ?",
+                categories: ["cat3", "cat4", "cat5", "cat6"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "2. Vous avez dîné où ?",
+                givenAnswer: "",
+                correctAnswer: "Où est-ce que vous avez dîné ?",
+                acceptedAnswers: [
+                    "Où est-ce que vous avez dîné ?"
+                ],
+                mcqOptions: [
+                    "Où est-ce que vous avez dîné ?",
+                    "Où vous avez dîné ?",
+                    "Où est-ce que vous avez dîner ?",
+                    "Ou est-ce que vous avez dîné ?"
+                ],
+                hint: "Đưa từ để hỏi 'où' lên đầu câu, thêm 'est-ce que' và giữ nguyên 'vous avez dîné ?'.",
+                translation: "Các bạn đã ăn tối ở đâu?",
+                structure: "Où + est-ce que + vous avez dîné ?",
+                interrogativeWord: "Où (ở đâu).",
+                grammarRules: "Chuyển từ câu hỏi ngữ điệu (từ để hỏi ở cuối) sang câu hỏi chuẩn với 'est-ce que': Mot interrogatif + est-ce que + sujet + auxiliaire + participe passé.",
+                commonMistakes: "Quên dấu huyền trên 'Où' hoặc dấu mũ trên 'dîné'."
+            },
+            {
+                id: "L18_C5_3",
+                lesson: "L18",
+                source: "Cahier d'exercices (p. 40, Ex. 5)",
+                consigne: "Transformez comme dans l'exemple.",
+                exemple: "Tu as fait quoi ? → Qu'est-ce que tu as fait ?",
+                categories: ["cat3", "cat4", "cat5", "cat6"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. Elles ont téléphoné pourquoi ?",
+                givenAnswer: "",
+                correctAnswer: "Pourquoi est-ce qu'elles ont téléphoné ?",
+                acceptedAnswers: [
+                    "Pourquoi est-ce qu'elles ont téléphoné ?"
+                ],
+                mcqOptions: [
+                    "Pourquoi est-ce qu'elles ont téléphoné ?",
+                    "Pourquoi est-ce que elles ont téléphoné ?",
+                    "Pourquoi elles ont téléphoné ?",
+                    "Pourquoi est-ce qu'elles ont téléphoner ?"
+                ],
+                hint: "Đưa 'pourquoi' lên đầu câu + 'est-ce qu'elles ont téléphoné ?'. Lưu ý viết tắt 'qu'elles'.",
+                translation: "Tại sao các cô ấy đã gọi điện thoại?",
+                structure: "Pourquoi + est-ce qu' + elles ont téléphoné ?",
+                interrogativeWord: "Pourquoi (tại sao) – hỏi lý do, nguyên nhân.",
+                grammarRules: "Trước nguyên âm 'e' của 'elles', 'que' rút gọn thành 'qu''. Phân từ quá khứ 'téléphoné' không hợp giống số với chủ ngữ 'elles' vì chia với trợ động từ 'avoir'.",
+                commonMistakes: "Không rút gọn 'est-ce qu'elles' hoặc thêm 's' vào 'téléphonés'."
+            },
+            {
+                id: "L18_C5_4",
+                lesson: "L18",
+                source: "Cahier d'exercices (p. 40, Ex. 5)",
+                consigne: "Transformez comme dans l'exemple.",
+                exemple: "Tu as fait quoi ? → Qu'est-ce que tu as fait ?",
+                categories: ["cat3", "cat4", "cat5", "cat6"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "4. Ils ont travaillé comment ?",
+                givenAnswer: "",
+                correctAnswer: "Comment est-ce qu'ils ont travaillé ?",
+                acceptedAnswers: [
+                    "Comment est-ce qu'ils ont travaillé ?"
+                ],
+                mcqOptions: [
+                    "Comment est-ce qu'ils ont travaillé ?",
+                    "Comment est-ce que ils ont travaillé ?",
+                    "Combien est-ce qu'ils ont travaillé ?",
+                    "Comment est-ce qu'ils ont travailler ?"
+                ],
+                hint: "Đưa 'comment' lên đầu câu + 'est-ce qu'ils ont travaillé ?'.",
+                translation: "Họ đã làm việc như thế nào?",
+                structure: "Comment + est-ce qu' + ils ont travaillé ?",
+                interrogativeWord: "Comment (như thế nào).",
+                grammarRules: "Giữ nguyên thì passé composé 'ils ont travaillé' và rút gọn 'est-ce qu'ils'.",
+                commonMistakes: "Quên rút gọn 'est-ce qu'ils'."
+            },
+            {
+                id: "L18_C5_5",
+                lesson: "L18",
+                source: "Cahier d'exercices (p. 40, Ex. 5)",
+                consigne: "Transformez comme dans l'exemple.",
+                exemple: "Tu as fait quoi ? → Qu'est-ce que tu as fait ?",
+                categories: ["cat3", "cat4", "cat5", "cat6"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "5. Ils l'ont invité quand ?",
+                givenAnswer: "",
+                correctAnswer: "Quand est-ce qu'ils l'ont invité ?",
+                acceptedAnswers: [
+                    "Quand est-ce qu'ils l'ont invité ?"
+                ],
+                mcqOptions: [
+                    "Quand est-ce qu'ils l'ont invité ?",
+                    "Quand est-ce qu'ils ont l'invité ?",
+                    "Quand est-ce que ils l'ont invité ?",
+                    "Où est-ce qu'ils l'ont invité ?"
+                ],
+                hint: "Đưa 'quand' lên đầu câu + 'est-ce qu'ils l'ont invité ?'. Giữ nguyên vị trí đại từ tân ngữ 'l'' trước 'ont'.",
+                translation: "Họ đã mời anh ấy/cô ấy khi nào?",
+                structure: "Quand + est-ce qu' + ils l'ont invité ?",
+                interrogativeWord: "Quand (khi nào).",
+                grammarRules: "Đại từ tân ngữ trực tiếp (COD) 'l'' luôn đứng ngay trước trợ động từ 'ont' trong thì passé composé ('ils l'ont invité').",
+                commonMistakes: "Đặt sai vị trí của 'l'' (viết sai thành 'ils ont l'invité')."
+            },
+
+            // 2. Livre de l'élève - p. 59, Ex. 4
+            {
+                id: "L18_L4_1",
+                lesson: "L18",
+                source: "Livre de l'élève (p. 59, Ex. 4)",
+                consigne: "Qu'est-ce qu'ils ont fait ? Trouvez la question.",
+                exemple: "J'ai acheté un pantalon noir très joli. → Qu'est-ce que tu as acheté ?",
+                categories: ["cat2", "cat6"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "1. Elle a fait les magasins.",
+                givenAnswer: "Elle a fait les magasins.",
+                correctAnswer: "Qu'est-ce qu'elle a fait ?",
+                acceptedAnswers: [
+                    "Qu'est-ce qu'elle a fait ?",
+                    "Qu'a-t-elle fait ?",
+                    "Elle a fait quoi ?"
+                ],
+                mcqOptions: [
+                    "Qu'est-ce qu'elle a fait ?",
+                    "Qu'est-ce que elle a fait ?",
+                    "Où est-ce qu'elle a fait ?",
+                    "Est-ce qu'elle a fait les magasins ?"
+                ],
+                hint: "'faire les magasins' (đi mua sắm) là một hoạt động -> hỏi 'Cô ấy đã làm gì?'.",
+                translation: "Cô ấy đã làm gì? – Cô ấy đã đi mua sắm.",
+                structure: "Qu'est-ce qu' + elle a fait ? (Passé composé của 'faire')",
+                interrogativeWord: "Qu'est-ce que (cái gì).",
+                grammarRules: "Phân từ quá khứ của động từ 'faire' là 'fait'. Nhớ lược âm 'Qu'est-ce qu'elle'.",
+                commonMistakes: "Viết 'Qu'est-ce que elle' không lược âm."
+            },
+            {
+                id: "L18_L4_2",
+                lesson: "L18",
+                source: "Livre de l'élève (p. 59, Ex. 4)",
+                consigne: "Qu'est-ce qu'ils ont fait ? Trouvez la question.",
+                exemple: "J'ai acheté un pantalon noir très joli. → Qu'est-ce que tu as acheté ?",
+                categories: ["cat2", "cat3", "cat6"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "2. Non, nous avons mangé à la maison.",
+                givenAnswer: "Non, nous avons mangé à la maison.",
+                correctAnswer: "Est-ce que vous avez mangé au restaurant ?",
+                acceptedAnswers: [
+                    "Est-ce que vous avez mangé au restaurant ?",
+                    "Vous avez mangé au restaurant ?",
+                    "Est-ce que vous avez mangé dehors ?",
+                    "Est-ce que vous avez mangé à la cantine ?"
+                ],
+                mcqOptions: [
+                    "Est-ce que vous avez mangé au restaurant ?",
+                    "Où est-ce que vous avez mangé ?",
+                    "Qu'est-ce que vous avez mangé ?",
+                    "Est-ce que nous avons mangé au restaurant ?"
+                ],
+                hint: "Câu trả lời bắt đầu bằng 'Non' (Không, chúng tôi đã ăn ở nhà) -> hỏi câu Có/Không về một địa điểm ăn uống khác (ví dụ: ở nhà hàng 'au restaurant').",
+                translation: "Các bạn đã ăn ở nhà hàng phải không? – Không, chúng tôi đã ăn ở nhà.",
+                structure: "Est-ce que + vous avez mangé + au restaurant ?",
+                interrogativeWord: "Est-ce que – câu hỏi Có/Không.",
+                grammarRules: "Vì câu trả lời bắt đầu bằng 'Non', câu hỏi phải là dạng Yes/No ('Est-ce que vous avez mangé... ?') chứ không dùng 'Où'. Đổi 'nous avons' thành 'vous avez'.",
+                commonMistakes: "Dùng 'Où est-ce que vous avez mangé ?' (sai vì câu trả lời có từ 'Non')."
+            },
+            {
+                id: "L18_L4_3",
+                lesson: "L18",
+                source: "Livre de l'élève (p. 59, Ex. 4)",
+                consigne: "Qu'est-ce qu'ils ont fait ? Trouvez la question.",
+                exemple: "J'ai acheté un pantalon noir très joli. → Qu'est-ce que tu as acheté ?",
+                categories: ["cat2", "cat3", "cat6"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "3. Oui, ils ont passé une très bonne journée.",
+                givenAnswer: "Oui, ils ont passé une très bonne journée.",
+                correctAnswer: "Est-ce qu'ils ont passé une bonne journée ?",
+                acceptedAnswers: [
+                    "Est-ce qu'ils ont passé une bonne journée ?",
+                    "Ils ont passé une bonne journée ?",
+                    "Est-ce qu'ils ont passé une très bonne journée ?"
+                ],
+                mcqOptions: [
+                    "Est-ce qu'ils ont passé une bonne journée ?",
+                    "Comment est-ce qu'ils ont passé la journée ?",
+                    "Est-ce que ils ont passé une bonne journée ?",
+                    "Qu'est-ce qu'ils ont passé ?"
+                ],
+                hint: "Câu trả lời bắt đầu bằng 'Oui' -> câu hỏi Có/Không với 'Est-ce qu'ils ont passé... ?'.",
+                translation: "Họ đã có một ngày vui vẻ chứ? – Vâng, họ đã có một ngày rất vui vẻ.",
+                structure: "Est-ce qu' + ils ont passé + une bonne journée ?",
+                interrogativeWord: "Est-ce que – câu hỏi Có/Không.",
+                grammarRules: "Giữ nguyên ngôi 'ils' và thì passé composé 'ont passé'. Rút gọn 'Est-ce qu'ils'.",
+                commonMistakes: "Dùng 'Comment' (nếu hỏi 'Comment' thì câu trả lời không mở đầu bằng 'Oui')."
+            },
+            {
+                id: "L18_L4_4",
+                lesson: "L18",
+                source: "Livre de l'élève (p. 59, Ex. 4)",
+                consigne: "Qu'est-ce qu'ils ont fait ? Trouvez la question.",
+                exemple: "J'ai acheté un pantalon noir très joli. → Qu'est-ce que tu as acheté ?",
+                categories: ["cat2", "cat3", "cat5", "cat6"],
+                answerType: "suggested",
+                inputStyle: "full",
+                promptText: "4. Non, j'ai pris le bus.",
+                givenAnswer: "Non, j'ai pris le bus.",
+                correctAnswer: "Comment est-ce que tu es allé(e) ?",
+                acceptedAnswers: [
+                    "Comment est-ce que tu es allé(e) ?",
+                    "Comment est-ce que tu es allé ?",
+                    "Comment est-ce que tu es allée ?",
+                    "Est-ce que tu as pris le métro ?",
+                    "Tu as pris le métro ?",
+                    "Est-ce que tu as pris la voiture ?",
+                    "Comment est-ce que vous êtes allé(e) ?"
+                ],
+                mcqOptions: [
+                    "Comment est-ce que tu es allé(e) ?",
+                    "Est-ce que tu as pris le métro ?",
+                    "Qu'est-ce que tu as pris ?",
+                    "Où est-ce que tu as pris le bus ?"
+                ],
+                hint: "Câu trả lời nói về phương tiện đã đi ('Non, j'ai pris le bus' = Không, tôi đã đi xe buýt). Có thể hỏi phương tiện/cách di chuyển ('Comment est-ce que tu es allé(e) ?') hoặc hỏi xác nhận ('Est-ce que tu as pris le métro ?').",
+                translation: "Bạn đã đi bằng gì / Bạn đã đi tàu điện ngầm phải không? – Không, tôi đã đi xe buýt.",
+                structure: "Comment + est-ce que + tu es allé(e) ? / Est-ce que + tu as pris + [phương tiện] ?",
+                interrogativeWord: "Comment (bằng phương tiện gì) / Est-ce que (Có... không).",
+                grammarRules: "Động từ 'aller' chia ở passé composé với trợ động từ 'être': 'tu es allé(e)'. Đáp án chuẩn theo tài liệu gợi ý là 'Comment est-ce que tu es allé(e) ?' (hoặc câu hỏi Yes/No 'Est-ce que tu as pris le métro ?').",
+                commonMistakes: "Chia 'aller' với trợ động từ 'avoir' ('tu as allé' là sai)."
+            },
+            {
+                id: "L18_L4_5",
+                lesson: "L18",
+                source: "Livre de l'élève (p. 59, Ex. 4)",
+                consigne: "Qu'est-ce qu'ils ont fait ? Trouvez la question.",
+                exemple: "J'ai acheté un pantalon noir très joli. → Qu'est-ce que tu as acheté ?",
+                categories: ["cat2", "cat3", "cat5", "cat6"],
+                answerType: "exact",
+                inputStyle: "full",
+                promptText: "5. Il a bu un café au restaurant.",
+                givenAnswer: "Il a bu un café au restaurant.",
+                correctAnswer: "Où est-ce qu'il a bu un café ?",
+                acceptedAnswers: [
+                    "Où est-ce qu'il a bu un café ?",
+                    "Qu'est-ce qu'il a fait au restaurant ?",
+                    "Qu'est-ce qu'il a bu au restaurant ?"
+                ],
+                mcqOptions: [
+                    "Où est-ce qu'il a bu un café ?",
+                    "Où est-ce que il a bu un café ?",
+                    "Quand est-ce qu'il a bu un café ?",
+                    "Comment est-ce qu'il a bu un café ?"
+                ],
+                hint: "Hỏi địa điểm anh ấy uống cà phê ('au restaurant' -> 'Où est-ce qu'il a bu un café ?').",
+                translation: "Anh ấy đã uống cà phê ở đâu? – Anh ấy đã uống cà phê ở nhà hàng.",
+                structure: "Où + est-ce qu' + il a bu un café ?",
+                interrogativeWord: "Où (ở đâu).",
+                grammarRules: "Phân từ quá khứ của 'boire' là 'bu'. Rút gọn 'est-ce qu'il'.",
+                commonMistakes: "Quên rút gọn 'est-ce qu'il' hoặc thiếu dấu huyền trên 'Où'."
+            }
+        ];
+
+        /**
+         * 2. QUẢN LÝ TRẠNG THÁI (STATE MANAGEMENT) & LOCALSTORAGE
+         */
+        const STORAGE_KEY = "le_nouveau_taxi_1_questions_progress_v1";
+
+        let appState = {
+            currentView: "dashboard", // 'dashboard' | 'grammar' | 'exercises'
+            filterType: "view",       // 'view' | 'lesson' | 'category'
+            filterValue: "dashboard", // 'dashboard' | 'grammar' | 'ALL' | 'L7'... | 'cat1'...
+            mode: "practice",         // 'study' | 'practice' | 'test' | 'review'
+            // Lưu tiến độ từng câu: { [questionId]: { status: 'correct'|'incorrect', userAnswer: '', attempts: 0 } }
+            progress: {},
+            // Trạng thái tạm thời cho Test Mode
+            testState: {
+                questions: [],
+                userAnswers: {},
+                submitted: false
+            },
+            // Kiểu nhập liệu ưu tiên cho từng câu trong Practice Mode ('auto' | 'mcq' | 'type')
+            inputFormatPrefs: {}
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.progress = parsed.progress || {};
+                }
+            } catch (e) {
+                console.error("Không thể tải dữ liệu từ LocalStorage:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    progress: appState.progress
+                }));
+            } catch (e) {
+                console.error("Không thể lưu dữ liệu vào LocalStorage:", e);
+            }
+        }
+
+        /**
+         * 3. HÀM CHUẨN HÓA & KIỂM TRA ĐÁP ÁN TIẾNG PHÁP
+         */
+        function normalizeFrench(str) {
+            if (!str) return "";
+            return str
+                .toLowerCase()
+                .trim()
+                // Chuẩn hóa các loại dấu nháy đơn cong thành thẳng
+                .replace(/[’‘`]/g, "'")
+                // Bỏ dấu câu ở cuối và dấu gạch ngang đầu câu hội thoại
+                .replace(/^[–\-—]\s*/, "")
+                .replace(/[?.!,;:]+$/g, "")
+                // Chuẩn hóa khoảng trắng quanh dấu nháy đơn và khoảng trắng thừa
+                .replace(/\s*'\s*/g, "'")
+                .replace(/\s+/g, " ");
+        }
+
+        function checkAnswerMatch(question, userInput) {
+            const normUser = normalizeFrench(userInput);
+            if (!normUser) return false;
+
+            // So sánh với danh sách đáp án được chấp nhận
+            for (const ans of question.acceptedAnswers) {
+                if (normalizeFrench(ans) === normUser) {
+                    return true;
+                }
+            }
+
+            // Nếu là dạng điền khuyết, kiểm tra thêm cả từ điền khuyết và cả câu hoàn chỉnh
+            if (question.blankAnswer) {
+                if (normalizeFrench(question.blankAnswer) === normUser) {
+                    return true;
+                }
+                const fullConstructed = question.promptTemplate.replace("{blank}", userInput.trim());
+                for (const ans of question.acceptedAnswers) {
+                    if (normalizeFrench(ans) === normalizeFrench(fullConstructed)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /**
+         * Tô sáng cấu trúc ngữ pháp trong câu hỏi tiếng Pháp
+         */
+        function highlightFrenchStructure(sentence) {
+            let html = sentence;
+            // Tô sáng Est-ce que / Est-ce qu'
+            html = html.replace(/\b(Est-ce qu'|Est-ce que|est-ce qu'|est-ce que)\b/g, '<span class="hl-estceque">$1</span>');
+            // Tô sáng Qu'est-ce que / Qu'est-ce qu'
+            html = html.replace(/\b(Qu'est-ce qu'|Qu'est-ce que|qu'est-ce qu'|qu'est-ce que)\b/g, '<span class="hl-qword">$1</span>');
+            // Tô sáng các từ để hỏi chính
+            const qWords = [
+                "À quelle heure", "À quelles heures", "À quel moment", "À quelle fréquence",
+                "De quelle couleur", "Combien de", "Combien", "Comment", "Pourquoi",
+                "Quels", "Quelles", "Quel", "Quelle", "Quand", "Où", "où", "comment", "combien", "quel", "quelle", "quels", "quelles", "quand", "pourquoi", "quoi"
+            ];
+            qWords.forEach(word => {
+                const regex = new RegExp(`(?<![\\wÀ-ÿ])(${word})(?![\\wÀ-ÿ])`, "g");
+                html = html.replace(regex, '<span class="hl-qword">$1</span>');
+            });
+            return html;
+        }
+
+        /**
+         * 4. KHỞI TẠO SIDEBAR & SỰ KIỆN ĐIỀU HƯỚNG
+         */
+        function renderSidebar() {
+            document.getElementById("badge-all").textContent = QUESTIONS_DB.length;
+
+            // Render danh sách bài học
+            const lessonList = document.getElementById("lessonNavList");
+            lessonList.innerHTML = "";
+            LESSONS_META.forEach(lesson => {
+                const count = QUESTIONS_DB.filter(q => q.lesson === lesson.id).length;
+                const li = document.createElement("li");
+                li.className = "nav-item" + (!lesson.hasExercises ? " disabled-lesson" : "");
+                if (appState.filterType === "lesson" && appState.filterValue === lesson.id) {
+                    li.classList.add("active");
+                }
+                li.dataset.filterType = "lesson";
+                li.dataset.value = lesson.id;
+                li.innerHTML = `
+                    <span>${lesson.title}</span>
+                    <span class="nav-badge">${lesson.hasExercises ? count : "0"}</span>
+                `;
+                lessonList.appendChild(li);
+            });
+
+            // Render danh sách dạng bài tập
+            const catList = document.getElementById("categoryNavList");
+            catList.innerHTML = "";
+            CATEGORIES_META.forEach(cat => {
+                const count = QUESTIONS_DB.filter(q => q.categories.includes(cat.id)).length;
+                const li = document.createElement("li");
+                li.className = "nav-item";
+                if (appState.filterType === "category" && appState.filterValue === cat.id) {
+                    li.classList.add("active");
+                }
+                li.dataset.filterType = "category";
+                li.dataset.value = cat.id;
+                li.innerHTML = `
+                    <span style="font-size:0.85rem; line-height:1.3;">${cat.title}</span>
+                    <span class="nav-badge">${count}</span>
+                `;
+                catList.appendChild(li);
+            });
+
+            // Cập nhật số lượng câu sai cho Review Mode
+            const wrongCount = Object.values(appState.progress).filter(p => p.status === "incorrect").length;
+            document.getElementById("reviewCountBadge").textContent = wrongCount;
+        }
+
+        function setupNavigationEvents() {
+            // Click vào các mục trong Sidebar
+            document.getElementById("sidebar").addEventListener("click", (e) => {
+                const item = e.target.closest(".nav-item");
+                if (!item) return;
+
+                const fType = item.dataset.filterType;
+                const fVal = item.dataset.value;
+
+                appState.filterType = fType;
+                appState.filterValue = fVal;
+
+                if (fType === "view") {
+                    appState.currentView = fVal;
+                } else {
+                    appState.currentView = "exercises";
+                    if (appState.mode === "test") {
+                        generateTestQuestions();
+                    }
+                }
+
+                // Cập nhật active class trên sidebar
+                document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+                item.classList.add("active");
+
+                // Đóng sidebar trên mobile
+                if (window.innerWidth <= 900) {
+                    document.getElementById("sidebar").classList.remove("mobile-open");
+                }
+
+                renderMainContent();
+            });
+
+            // Chuyển đổi chế độ học (Study / Practice / Test / Review)
+            document.querySelectorAll(".mode-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const selectedMode = btn.dataset.mode;
+                    appState.mode = selectedMode;
+
+                    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+
+                    if (selectedMode === "test") {
+                        appState.currentView = "exercises";
+                        generateTestQuestions();
+                    } else if (selectedMode === "review") {
+                        appState.currentView = "exercises";
+                    } else if (appState.currentView === "dashboard" || appState.currentView === "grammar") {
+                        // Nếu đang ở dashboard/grammar mà bấm Practice/Study thì chuyển sang xem tất cả bài tập
+                        appState.currentView = "exercises";
+                        if (appState.filterType === "view") {
+                            appState.filterType = "lesson";
+                            appState.filterValue = "ALL";
+                        }
+                    }
+
+                    renderSidebar();
+                    renderMainContent();
+                });
+            });
+
+            // Nút Ẩn/Hiện Sidebar
+            const sidebar = document.getElementById("sidebar");
+            const mainWrapper = document.getElementById("mainWrapper");
+
+            document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
+                if (window.innerWidth <= 900) {
+                    sidebar.classList.toggle("mobile-open");
+                } else {
+                    sidebar.classList.toggle("collapsed");
+                    mainWrapper.classList.toggle("expanded");
+                }
+            });
+
+            document.getElementById("closeSidebarBtn").addEventListener("click", () => {
+                if (window.innerWidth <= 900) {
+                    sidebar.classList.remove("mobile-open");
+                } else {
+                    sidebar.classList.add("collapsed");
+                    mainWrapper.classList.add("expanded");
+                }
+            });
+        }
+
+        /**
+         * 5. LOGIC LỌC CÂU HỎI & TẠO ĐỀ KIỂM TRA NGẪU NHIÊN
+         */
+        function getFilteredQuestions() {
+            if (appState.mode === "review") {
+                return QUESTIONS_DB.filter(q => appState.progress[q.id]?.status === "incorrect");
+            }
+            if (appState.filterType === "lesson") {
+                if (appState.filterValue === "ALL") return [...QUESTIONS_DB];
+                return QUESTIONS_DB.filter(q => q.lesson === appState.filterValue);
+            }
+            if (appState.filterType === "category") {
+                return QUESTIONS_DB.filter(q => q.categories.includes(appState.filterValue));
+            }
+            return [...QUESTIONS_DB];
+        }
+
+        function generateTestQuestions() {
+            const pool = getFilteredQuestions();
+            const shuffled = [...pool].sort(() => Math.random() - 0.5);
+            const count = Math.min(10, shuffled.length);
+            appState.testState = {
+                questions: shuffled.slice(0, count),
+                userAnswers: {},
+                submitted: false
+            };
+        }
+
+        /**
+         * 6. RENDER GIAO DIỆN CHÍNH
+         */
+        function renderMainContent() {
+            const container = document.getElementById("appContainer");
+
+            if (appState.currentView === "dashboard") {
+                renderDashboard(container);
+            } else if (appState.currentView === "grammar") {
+                renderGrammarGuide(container);
+            } else {
+                renderExercisesView(container);
+            }
+        }
+
+        /**
+         * 6A. DASHBOARD TIẾN ĐỘ & THỐNG KÊ
+         */
+        function renderDashboard(container) {
+            const total = QUESTIONS_DB.length;
+            const entries = Object.values(appState.progress);
+            const correctCount = entries.filter(e => e.status === "correct").length;
+            const incorrectCount = entries.filter(e => e.status === "incorrect").length;
+            const attempted = correctCount + incorrectCount;
+            const accuracy = attempted > 0 ? Math.round((correctCount / attempted) * 100) : 0;
+
+            const incorrectQuestions = QUESTIONS_DB.filter(q => appState.progress[q.id]?.status === "incorrect");
+
+            let lessonRowsHtml = "";
+            LESSONS_META.filter(l => l.hasExercises).forEach(lesson => {
+                const lQuestions = QUESTIONS_DB.filter(q => q.lesson === lesson.id);
+                const lCorrect = lQuestions.filter(q => appState.progress[q.id]?.status === "correct").length;
+                const pct = Math.round((lCorrect / lQuestions.length) * 100);
+
+                lessonRowsHtml += `
+                    <div style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <strong style="cursor:pointer; color:var(--primary);" onclick="jumpToLesson('${lesson.id}')">${lesson.title}</strong>
+                            <span style="font-size:0.88rem; font-weight:600; color:var(--text-muted);">${lCorrect} / ${lQuestions.length} câu đúng (${pct}%)</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: ${pct}%;"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            let wrongListHtml = "";
+            if (incorrectQuestions.length === 0) {
+                wrongListHtml = `<p style="color:var(--text-muted); font-style:italic;">Hiện chưa có câu trả lời sai nào. Hãy bắt đầu luyện tập nhé!</p>`;
+            } else {
+                wrongListHtml = incorrectQuestions.map(q => `
+                    <div style="padding:12px; background:#fff5f5; border-left:3px solid var(--error); border-radius:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <span class="tag tag-lesson">${q.lesson}</span>
+                            <div style="font-weight:600; margin-top:4px;">${q.promptText || q.promptTemplate.replace("{blank}", "...")}</div>
+                            <div style="font-size:0.88rem; color:var(--error);">Bạn đã trả lời: <em>${appState.progress[q.id].userAnswer}</em></div>
+                        </div>
+                        <button class="btn btn-sm btn-primary" onclick="startReviewMode()">Ôn lại ngay</button>
+                    </div>
+                `).join("");
+            }
+
+            container.innerHTML = `
+                <div class="view-header">
+                    <div class="view-title">
+                        <h2>Tiến độ học tập – Le Nouveau Taxi ! 1</h2>
+                        <p>Theo dõi kết quả luyện tập đặt câu hỏi (Formulation de questions) từ Leçon 7 đến Leçon 18</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="jumpToLesson('ALL')">✍️ Bắt đầu luyện tập</button>
+                        <button class="btn btn-outline" onclick="confirmResetProgress()">🗑️ Đặt lại tiến độ</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">${total}</div>
+                        <div class="stat-label">Tổng số câu hỏi</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value success">${correctCount}</div>
+                        <div class="stat-label">Câu trả lời đúng</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value error">${incorrectCount}</div>
+                        <div class="stat-label">Câu trả lời sai</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${accuracy}%</div>
+                        <div class="stat-label">Tỷ lệ chính xác</div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+                    <div class="question-card">
+                        <h3 style="margin-bottom:16px; color:var(--primary);">📈 Tiến độ theo từng bài học (Leçon)</h3>
+                        ${lessonRowsHtml}
+                    </div>
+                    <div class="question-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <h3 style="color:var(--error);">⚠️ Danh sách câu làm sai (${incorrectQuestions.length})</h3>
+                            ${incorrectQuestions.length > 0 ? `<button class="btn btn-sm btn-lavender" onclick="startReviewMode()">Luyện tập tất cả câu sai</button>` : ""}
+                        </div>
+                        ${wrongListHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * 6B. TỔNG HỢP NGỮ PHÁP ĐẶT CÂU HỎI A1
+         */
+        function renderGrammarGuide(container) {
+            container.innerHTML = `
+                <div class="view-header">
+                    <div class="view-title">
+                        <h2>Tổng hợp kiến thức ngữ pháp A1 – Formulation de questions</h2>
+                        <p>Nền tảng trọng tâm giúp xử lý toàn bộ bài tập đặt câu hỏi trong Le Nouveau Taxi ! 1</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="jumpToLesson('ALL')">✍️ Luyện tập ngay</button>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <h3 style="color:var(--primary); margin-bottom:12px;">1. Ba cách đặt câu hỏi quan trọng trong tiếng Pháp</h3>
+                    <div class="exp-grid">
+                        <div class="exp-item">
+                            <strong>Cách 1: Intonation (Ngữ điệu – Văn nói thân mật)</strong>
+                            Giữ nguyên trật tự câu khẳng định, đặt từ để hỏi ở cuối câu và lên giọng ở cuối.<br>
+                            <em>Ví dụ:</em> <span class="hl-qword">Tu habites où ?</span> / <span class="hl-qword">Vous allez à l'école comment ?</span>
+                        </div>
+                        <div class="exp-item">
+                            <strong>Cách 2: Est-ce que (Cấu trúc câu hỏi chuẩn mực, phổ biến nhất)</strong>
+                            Đưa từ để hỏi lên đầu câu + <strong>est-ce que</strong> (hoặc <strong>est-ce qu'</strong> trước nguyên âm/h câm) + Chủ ngữ + Động từ.<br>
+                            <em>Ví dụ:</em> <span class="hl-qword">Où</span> <span class="hl-estceque">est-ce que</span> tu habites ? / <span class="hl-qword">À quelle heure</span> <span class="hl-estceque">est-ce qu'</span>ils arrivent ?
+                        </div>
+                        <div class="exp-item">
+                            <strong>Cách 3: Inversion (Đảo ngữ – Trang trọng)</strong>
+                            Đưa từ để hỏi lên đầu câu + Động từ - Chủ ngữ (có gạch nối, thêm <strong>-t-</strong> nếu động từ kết thúc bằng nguyên âm và chủ ngữ là il/elle).<br>
+                            <em>Ví dụ:</em> <span class="hl-qword">Où</span> habites-tu ? / <span class="hl-qword">Quelle heure</span> est-il ?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <h3 style="color:var(--primary); margin-bottom:12px;">2. Bảng từ để hỏi cốt lõi (Les mots interrogatifs)</h3>
+                    <div style="overflow-x:auto;">
+                        <table class="grammar-table">
+                            <thead>
+                                <tr>
+                                    <th>Từ để hỏi</th>
+                                    <th>Nghĩa tiếng Việt</th>
+                                    <th>Ví dụ chuẩn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><span class="hl-qword">Qui</span></td><td>Ai</td><td>Qui est-ce ?</td></tr>
+                                <tr><td><span class="hl-qword">Où</span></td><td>Ở đâu</td><td>Où habites-tu ? / Où est la chambre ?</td></tr>
+                                <tr><td><span class="hl-qword">Quand</span></td><td>Khi nào</td><td>Quand pars-tu ? / Quand est-ce que vous travaillez ?</td></tr>
+                                <tr><td><span class="hl-qword">Comment</span></td><td>Như thế nào / Bằng gì</td><td>Comment vas-tu ? / Comment est-ce qu'elle part ?</td></tr>
+                                <tr><td><span class="hl-qword">Pourquoi</span></td><td>Tại sao</td><td>Pourquoi est-ce qu'elles ont téléphoné ?</td></tr>
+                                <tr><td><span class="hl-qword">Combien (de)</span></td><td>Bao nhiêu</td><td>Combien ça coûte ? / Il y a combien de couleurs ?</td></tr>
+                                <tr><td><span class="hl-qword">Quel / Quelle / Quels / Quelles</span></td><td>Cái nào / Gì (hợp giống & số)</td><td>Quel est le prix ? / Quels vêtements aimes-tu ?</td></tr>
+                                <tr><td><span class="hl-qword">Qu'est-ce que</span></td><td>Cái gì</td><td>Qu'est-ce que tu fais ? / Qu'est-ce que tu as acheté ?</td></tr>
+                                <tr><td><span class="hl-qword">À quelle heure</span></td><td>Vào lúc mấy giờ</td><td>À quelle heure tu pars ?</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * 6C. RENDER DANH SÁCH BÀI TẬP THEO CHẾ ĐỘ (STUDY / PRACTICE / TEST / REVIEW)
+         */
+        function renderExercisesView(container) {
+            // Kiểm tra nếu chọn Leçon 8, 12, 16 (không có bài tập)
+            if (appState.filterType === "lesson") {
+                const lessonObj = LESSONS_META.find(l => l.id === appState.filterValue);
+                if (lessonObj && !lessonObj.hasExercises) {
+                    container.innerHTML = `
+                        <div class="view-header">
+                            <div class="view-title">
+                                <h2>${lessonObj.title}</h2>
+                                <p>Giáo trình Le Nouveau Taxi ! 1</p>
+                            </div>
+                        </div>
+                        <div class="question-card" style="text-align:center; padding: 40px 20px;">
+                            <div style="font-size:2.5rem; margin-bottom:12px;">📭</div>
+                            <h3 style="margin-bottom:8px;">${lessonObj.note}</h3>
+                            <p style="color:var(--text-muted); margin-bottom:20px;">Bạn có thể chọn bài học khác ở thanh bên hoặc luyện tập ngẫu nhiên.</p>
+                            <button class="btn btn-primary" onclick="jumpToLesson('ALL')">Xem tất cả bài tập</button>
+                        </div>
+                    `;
+                    return;
+                }
+            }
+
+            // Xác định tiêu đề trang
+            let pageTitle = "Tất cả bài tập đặt câu hỏi (Leçon 7 – Leçon 18)";
+            let pageSub = "Trích xuất nguyên văn từ Livre de l'élève và Cahier d'exercices – Le Nouveau Taxi ! 1";
+
+            if (appState.mode === "review") {
+                pageTitle = "🔄 Chế độ ôn tập câu làm sai (Review Mode)";
+                pageSub = "Luyện tập lại các câu bạn đã trả lời chưa chính xác để nắm vững ngữ pháp.";
+            } else if (appState.mode === "test") {
+                pageTitle = "⏱️ Chế độ kiểm tra ngẫu nhiên (Test Mode)";
+                pageSub = "Hoàn thành các câu hỏi ngẫu nhiên và nộp bài để xem điểm số cùng giải thích chi tiết.";
+            } else if (appState.filterType === "lesson" && appState.filterValue !== "ALL") {
+                const l = LESSONS_META.find(item => item.id === appState.filterValue);
+                if (l) pageTitle = l.title;
+            } else if (appState.filterType === "category") {
+                const c = CATEGORIES_META.find(item => item.id === appState.filterValue);
+                if (c) pageTitle = c.title;
+            }
+
+            // Lấy danh sách câu hỏi
+            let questions = appState.mode === "test" ? appState.testState.questions : getFilteredQuestions();
+
+            // Header HTML
+            let html = `
+                <div class="view-header">
+                    <div class="view-title">
+                        <h2>${pageTitle}</h2>
+                        <p>${pageSub}</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="pickRandomQuestion()">🎲 Câu hỏi ngẫu nhiên</button>
+                        ${appState.mode === "test" ? `<button class="btn btn-lavender" onclick="regenerateTest()">🔄 Đề ngẫu nhiên mới</button>` : ""}
+                    </div>
+                </div>
+            `;
+
+            // Trường hợp Review Mode nhưng không có câu sai
+            if (appState.mode === "review" && questions.length === 0) {
+                html += `
+                    <div class="question-card" style="text-align:center; padding: 48px 20px;">
+                        <div style="font-size:3rem; margin-bottom:12px;">🎉</div>
+                        <h3 style="color:var(--success); margin-bottom:8px;">Tuyệt vời! Bạn không có câu sai nào cần ôn lại.</h3>
+                        <p style="color:var(--text-muted); margin-bottom:20px;">Hãy tiếp tục chinh phục thêm các bài tập mới ở chế độ Luyện tập hoặc Kiểm tra.</p>
+                        <button class="btn btn-primary" onclick="switchMode('practice')">Quay lại chế độ Luyện tập</button>
+                    </div>
+                `;
+                container.innerHTML = html;
+                return;
+            }
+
+            // Banner cho Test Mode
+            if (appState.mode === "test") {
+                const totalTest = questions.length;
+                let testScoreHtml = "";
+                if (appState.testState.submitted) {
+                    let correctInTest = 0;
+                    questions.forEach(q => {
+                        if (checkAnswerMatch(q, appState.testState.userAnswers[q.id] || "")) {
+                            correctInTest++;
+                        }
+                    });
+                    const pct = totalTest > 0 ? Math.round((correctInTest / totalTest) * 100) : 0;
+                    testScoreHtml = `
+                        <div style="font-size:1.1rem; font-weight:700; color:var(--primary);">
+                            Kết quả bài kiểm tra: ${correctInTest} / ${totalTest} câu đúng (${pct}%)
+                        </div>
+                    `;
+                } else {
+                    testScoreHtml = `<div>Bài kiểm tra gồm <strong>${totalTest} câu hỏi</strong> ngẫu nhiên. Đáp án sẽ hiển thị sau khi nộp bài.</div>`;
+                }
+
+                html += `
+                    <div class="test-banner">
+                        ${testScoreHtml}
+                        <div>
+                            ${!appState.testState.submitted
+                                ? `<button class="btn btn-primary" onclick="submitTest()">✅ Nộp bài & Chấm điểm</button>`
+                                : `<button class="btn btn-primary" onclick="regenerateTest()">🔄 Làm bài kiểm tra khác</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Nhóm các câu hỏi theo nguồn bài tập (Source + Consigne) để giữ đúng cấu trúc giáo trình
+            let lastGroupKey = "";
+
+            questions.forEach((q, idx) => {
+                const groupKey = `${q.lesson}_${q.source}_${q.consigne}`;
+                if (groupKey !== lastGroupKey && appState.mode !== "test") {
+                    lastGroupKey = groupKey;
+                    const lessonInfo = LESSONS_META.find(l => l.id === q.lesson);
+                    html += `
+                        <div class="exercise-group-header">
+                            <h3>${lessonInfo ? lessonInfo.title : q.lesson} • ${q.source}</h3>
+                            <div class="consigne">${q.consigne}</div>
+                            ${q.exemple ? `<div class="exemple"><strong>Exemple :</strong> ${q.exemple}</div>` : ""}
+                        </div>
+                    `;
+                }
+
+                html += renderSingleQuestionCard(q, idx);
+            });
+
+            // Nút nộp bài ở cuối trang cho Test Mode
+            if (appState.mode === "test" && !appState.testState.submitted && questions.length > 0) {
+                html += `
+                    <div style="text-align:center; margin: 28px 0;">
+                        <button class="btn btn-primary" style="padding: 14px 28px; font-size:1.05rem;" onclick="submitTest()">✅ Nộp bài & Xem giải thích chi tiết</button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * Render từng thẻ câu hỏi tương tác
+         */
+        function renderSingleQuestionCard(q, index) {
+            const savedProg = appState.progress[q.id];
+            const isStudy = appState.mode === "study";
+            const isTest = appState.mode === "test";
+            const testSubmitted = isTest && appState.testState.submitted;
+
+            // Xác định trạng thái viền thẻ
+            let statusClass = "";
+            if (!isStudy && !isTest && savedProg) {
+                statusClass = savedProg.status === "correct" ? "status-correct" : "status-incorrect";
+            } else if (testSubmitted) {
+                const isRight = checkAnswerMatch(q, appState.testState.userAnswers[q.id] || "");
+                statusClass = isRight ? "status-correct" : "status-incorrect";
+            }
+
+            // Nhãn phân biệt đáp án chuẩn xác định vs đáp án gợi ý theo ngữ cảnh
+            const answerTypeBadge = q.answerType === "exact"
+                ? `<span class="tag tag-exact" title="Đáp án được xác định trực tiếp từ dữ kiện bài tập">✓ Đáp án xác định</span>`
+                : `<span class="tag tag-suggested" title="Có thể có nhiều cách hỏi hợp lý tùy ngữ cảnh; hiển thị đáp án chuẩn nhất trình độ A1">💡 Đáp án gợi ý (ngữ cảnh mở)</span>`;
+
+            // Kiểu nhập liệu hiện tại của câu này
+            const defaultFmt = q.inputStyle === "blank" ? "blank" : "type";
+            const currentFmt = appState.inputFormatPrefs[q.id] || defaultFmt;
+
+            // Giá trị hiện có trong ô nhập
+            let currentVal = "";
+            if (isTest) {
+                currentVal = appState.testState.userAnswers[q.id] || "";
+            } else if (savedProg && savedProg.userAnswer) {
+                currentVal = savedProg.userAnswer;
+            }
+
+            // Phần hiển thị đề bài
+            let promptHtml = "";
+            if (q.inputStyle === "blank") {
+                const displayPrompt = q.promptTemplate.replace("{blank}", "....................");
+                promptHtml = `<div class="french-prompt">${displayPrompt}</div>`;
+            } else {
+                promptHtml = `
+                    <div class="french-prompt">${q.promptText}</div>
+                    ${q.givenAnswer && q.givenAnswer !== q.promptText.replace(/^\d+\.\s*[–-]?\s*/, "")
+                        ? `<div class="french-answer-context"><strong>Gợi ý ngữ cảnh / Câu trả lời mẫu:</strong> ${q.givenAnswer}</div>`
+                        : ""
+                    }
+                `;
+            }
+
+            // Thanh ký tự có dấu tiếng Pháp
+            const accents = ["é", "è", "ê", "à", "ù", "û", "ô", "î", "ç", "’", "?"];
+            const accentToolbarHtml = `
+                <div class="accent-toolbar">
+                    <span style="font-size:0.8rem; color:var(--text-muted); align-self:center; margin-right:4px;">Chèn ký tự:</span>
+                    ${accents.map(ch => `<button type="button" class="accent-btn" onclick="insertAccent('${q.id}', '${ch}')">${ch}</button>`).join("")}
+                </div>
+            `;
+
+            // Khu vực tương tác (ẩn ở Study Mode)
+            let interactionHtml = "";
+            if (!isStudy) {
+                // Bộ chọn kiểu làm bài (Trắc nghiệm / Điền từ / Viết cả câu)
+                const formatSelectorHtml = `
+                    <div class="format-selector">
+                        ${q.inputStyle === "blank" ? `<button type="button" class="format-pill ${currentFmt === 'blank' ? 'active' : ''}" onclick="setQuestionFormat('${q.id}', 'blank')">Điền vào chỗ trống</button>` : ""}
+                        <button type="button" class="format-pill ${currentFmt === 'type' ? 'active' : ''}" onclick="setQuestionFormat('${q.id}', 'type')">Viết câu hoàn chỉnh</button>
+                        <button type="button" class="format-pill ${currentFmt === 'mcq' ? 'active' : ''}" onclick="setQuestionFormat('${q.id}', 'mcq')">Chọn trắc nghiệm (A/B/C/D)</button>
+                    </div>
+                `;
+
+                let inputControlHtml = "";
+                if (currentFmt === "mcq") {
+                    const letters = ["A", "B", "C", "D"];
+                    inputControlHtml = `
+                        <div class="mcq-options" id="mcq_${q.id}">
+                            ${q.mcqOptions.map((opt, i) => {
+                                let optClass = "mcq-option";
+                                if (currentVal === opt) optClass += " selected";
+                                if ((savedProg && !isTest) || testSubmitted) {
+                                    if (checkAnswerMatch(q, opt)) optClass += " correct-choice";
+                                    else if (currentVal === opt) optClass += " wrong-choice";
+                                }
+                                return `
+                                    <button type="button" class="${optClass}" onclick="selectMcqOption('${q.id}', ${i})" ${testSubmitted ? "disabled" : ""}>
+                                        <span class="mcq-letter">${letters[i]}</span>
+                                        <span>${opt}</span>
+                                    </button>
+                                `;
+                            }).join("")}
+                        </div>
+                    `;
+                } else if (currentFmt === "blank" && q.inputStyle === "blank") {
+                    const parts = q.promptTemplate.split("{blank}");
+                    inputControlHtml = `
+                        ${accentToolbarHtml}
+                        <div class="inline-blank-container">
+                            <span>${parts[0]}</span>
+                            <input type="text" class="inline-input" id="input_${q.id}" value="${escapeHtml(currentVal)}"
+                                placeholder="..." oninput="onInputChange('${q.id}', this.value)"
+                                onkeydown="if(event.key==='Enter') checkSingleQuestion('${q.id}')"
+                                ${testSubmitted ? "disabled" : ""}>
+                            <span>${parts[1]}</span>
+                        </div>
+                    `;
+                } else {
+                    inputControlHtml = `
+                        ${accentToolbarHtml}
+                        <input type="text" class="text-input-box" id="input_${q.id}" value="${escapeHtml(currentVal)}"
+                            placeholder="Nhập câu hỏi tiếng Pháp hoàn chỉnh..."
+                            oninput="onInputChange('${q.id}', this.value)"
+                            onkeydown="if(event.key==='Enter') checkSingleQuestion('${q.id}')"
+                            ${testSubmitted ? "disabled" : ""}>
+                    `;
+                }
+
+                // Các nút hành động (Kiểm tra, Gợi ý, Làm lại)
+                let buttonsHtml = "";
+                if (!isTest) {
+                    buttonsHtml = `
+                        <div class="card-controls">
+                            <button type="button" class="btn btn-primary" onclick="checkSingleQuestion('${q.id}')">✓ Kiểm tra đáp án</button>
+                            <button type="button" class="btn btn-outline" onclick="toggleHint('${q.id}')">💡 Gợi ý (Hint)</button>
+                            ${savedProg ? `<button type="button" class="btn btn-secondary" onclick="retryQuestion('${q.id}')">↻ Làm lại câu này</button>` : ""}
+                        </div>
+                    `;
+                } else if (!testSubmitted) {
+                    buttonsHtml = `
+                        <div class="card-controls">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="toggleHint('${q.id}')">💡 Gợi ý (Hint)</button>
+                        </div>
+                    `;
+                }
+
+                interactionHtml = `
+                    <div class="interaction-area">
+                        ${formatSelectorHtml}
+                        ${inputControlHtml}
+                        ${buttonsHtml}
+                        <div class="hint-box" id="hint_${q.id}">
+                            <strong>💡 Gợi ý:</strong> ${q.hint}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Bảng giải thích tiếng Việt (hiển thị ngay ở Study Mode, sau khi kiểm tra ở Practice/Review, hoặc sau khi nộp bài ở Test Mode)
+            const showExplanation = isStudy || (!isTest && savedProg) || testSubmitted;
+            let feedbackBannerHtml = "";
+            if (!isStudy && showExplanation) {
+                const isCorrect = isTest
+                    ? checkAnswerMatch(q, appState.testState.userAnswers[q.id] || "")
+                    : (savedProg?.status === "correct");
+
+                if (isCorrect) {
+                    feedbackBannerHtml = `<div class="feedback-banner correct">🎉 Chính xác! Rất tốt.</div>`;
+                } else {
+                    feedbackBannerHtml = `<div class="feedback-banner incorrect">❌ Chưa chính xác. Hãy xem đáp án và giải thích chi tiết bên dưới nhé!</div>`;
+                }
+            }
+
+            const otherAlts = q.acceptedAnswers.filter(a => normalizeFrench(a) !== normalizeFrench(q.correctAnswer) && a !== q.blankAnswer);
+
+            const explanationHtml = `
+                <div class="explanation-panel ${showExplanation ? "visible" : ""}" id="exp_${q.id}">
+                    ${feedbackBannerHtml}
+                    <div class="correct-answer-box">
+                        <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Đáp án chuẩn</div>
+                        <div class="correct-answer-french">${highlightFrenchStructure(q.correctAnswer)}</div>
+                        <div style="color:var(--text-main); font-weight:500;">🇻🇳 Dịch nghĩa: <em>${q.translation}</em></div>
+                        ${otherAlts.length > 0 ? `<div class="alt-answers"><strong>Các cách diễn đạt đúng khác được chấp nhận:</strong> ${otherAlts.join(" / ")}</div>` : ""}
+                    </div>
+
+                    <div class="exp-grid">
+                        <div class="exp-item">
+                            <strong>1. Cấu trúc câu hỏi (Structure)</strong>
+                            ${q.structure}
+                        </div>
+                        <div class="exp-item">
+                            <strong>2. Giải thích từ để hỏi (Mot interrogatif)</strong>
+                            ${q.interrogativeWord}
+                        </div>
+                        <div class="exp-item">
+                            <strong>3. Quy tắc ngữ pháp liên quan</strong>
+                            ${q.grammarRules.replace(/\n/g, "<br>")}
+                        </div>
+                        <div class="exp-item mistake">
+                            <strong>4. Lỗi thường gặp cần tránh</strong>
+                            ${q.commonMistakes}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return `
+                <article class="question-card ${statusClass}" id="card_${q.id}">
+                    <div class="q-meta">
+                        <div class="q-tags">
+                            <span class="tag tag-lesson">${q.lesson}</span>
+                            <span class="tag tag-source">${q.source}</span>
+                            ${answerTypeBadge}
+                        </div>
+                        ${isTest ? `<span style="font-size:0.85rem; font-weight:700; color:var(--text-muted);">Câu ${index + 1}</span>` : ""}
+                    </div>
+
+                    ${promptHtml}
+                    ${interactionHtml}
+                    ${explanationHtml}
+                </article>
+            `;
+        }
+
+        /**
+         * 7. CÁC HÀM XỬ LÝ TƯƠNG TÁC NGƯỜI DÙNG
+         */
+        function escapeHtml(text) {
+            if (!text) return "";
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function setQuestionFormat(qId, fmt) {
+            appState.inputFormatPrefs[qId] = fmt;
+            renderMainContent();
+        }
+
+        function insertAccent(qId, char) {
+            const input = document.getElementById(`input_${qId}`);
+            if (!input) return;
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const val = input.value;
+            input.value = val.substring(0, start) + char + val.substring(end);
+            input.focus();
+            input.setSelectionRange(start + char.length, start + char.length);
+            onInputChange(qId, input.value);
+        }
+
+        function onInputChange(qId, val) {
+            if (appState.mode === "test") {
+                appState.testState.userAnswers[qId] = val;
+            }
+        }
+
+        function selectMcqOption(qId, optIndex) {
+            const q = QUESTIONS_DB.find(item => item.id === qId);
+            if (!q) return;
+            const chosen = q.mcqOptions[optIndex];
+
+            if (appState.mode === "test") {
+                appState.testState.userAnswers[qId] = chosen;
+                renderMainContent();
+            } else {
+                // Lưu tạm lựa chọn và tự động kiểm tra ngay trong Practice/Review Mode
+                const isCorrect = checkAnswerMatch(q, chosen);
+                appState.progress[qId] = {
+                    status: isCorrect ? "correct" : "incorrect",
+                    userAnswer: chosen,
+                    attempts: (appState.progress[qId]?.attempts || 0) + 1
+                };
+                saveState();
+                renderSidebar();
+                renderMainContent();
+            }
+        }
+
+        function checkSingleQuestion(qId) {
+            const q = QUESTIONS_DB.find(item => item.id === qId);
+            if (!q) return;
+
+            const currentFmt = appState.inputFormatPrefs[q.id] || (q.inputStyle === "blank" ? "blank" : "type");
+            let userAns = "";
+
+            if (currentFmt === "mcq") {
+                userAns = appState.progress[qId]?.userAnswer || "";
+            } else {
+                const inputEl = document.getElementById(`input_${qId}`);
+                userAns = inputEl ? inputEl.value.trim() : "";
+            }
+
+            if (!userAns) {
+                const inputEl = document.getElementById(`input_${qId}`);
+                if (inputEl) {
+                    inputEl.focus();
+                    inputEl.style.borderColor = "var(--warning)";
+                }
+                return;
+            }
+
+            const isCorrect = checkAnswerMatch(q, userAns);
+            appState.progress[qId] = {
+                status: isCorrect ? "correct" : "incorrect",
+                userAnswer: userAns,
+                attempts: (appState.progress[qId]?.attempts || 0) + 1
+            };
+
+            saveState();
+            renderSidebar();
+            renderMainContent();
+        }
+
+        function retryQuestion(qId) {
+            delete appState.progress[qId];
+            saveState();
+            renderSidebar();
+            renderMainContent();
+            setTimeout(() => {
+                const inputEl = document.getElementById(`input_${qId}`);
+                if (inputEl) inputEl.focus();
+            }, 50);
+        }
+
+        function toggleHint(qId) {
+            const hintEl = document.getElementById(`hint_${qId}`);
+            if (hintEl) {
+                hintEl.classList.toggle("visible");
+            }
+        }
+
+        function submitTest() {
+            appState.testState.submitted = true;
+            // Cập nhật tiến độ chung từ kết quả bài kiểm tra
+            appState.testState.questions.forEach(q => {
+                const ans = appState.testState.userAnswers[q.id] || "";
+                const isCorrect = checkAnswerMatch(q, ans);
+                appState.progress[q.id] = {
+                    status: isCorrect ? "correct" : "incorrect",
+                    userAnswer: ans || "(Bỏ trống)",
+                    attempts: (appState.progress[q.id]?.attempts || 0) + 1
+                };
+            });
+            saveState();
+            renderSidebar();
+            renderMainContent();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function regenerateTest() {
+            generateTestQuestions();
+            renderMainContent();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function pickRandomQuestion() {
+            const pool = getFilteredQuestions();
+            if (pool.length === 0) return;
+            const randomQ = pool[Math.floor(Math.random() * pool.length)];
+
+            // Nếu đang ở Test mode thì chuyển về Practice mode để làm câu ngẫu nhiên đó
+            if (appState.mode === "test") {
+                switchMode("practice");
+            }
+
+            const card = document.getElementById(`card_${randomQ.id}`);
+            if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "center" });
+                card.style.boxShadow = "0 0 0 4px var(--secondary)";
+                setTimeout(() => {
+                    card.style.boxShadow = "";
+                }, 1800);
+            }
+        }
+
+        function jumpToLesson(lessonId) {
+            appState.filterType = "lesson";
+            appState.filterValue = lessonId;
+            appState.currentView = "exercises";
+            if (appState.mode === "test") {
+                generateTestQuestions();
+            }
+            renderSidebar();
+            renderMainContent();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function switchMode(newMode) {
+            appState.mode = newMode;
+            document.querySelectorAll(".mode-btn").forEach(b => {
+                b.classList.toggle("active", b.dataset.mode === newMode);
+            });
+            if (newMode === "test") {
+                generateTestQuestions();
+            }
+            appState.currentView = "exercises";
+            renderSidebar();
+            renderMainContent();
+        }
+
+        function startReviewMode() {
+            switchMode("review");
+        }
+
+        /**
+         * Modal xác nhận xóa tiến độ (không dùng window.confirm)
+         */
+        function confirmResetProgress() {
+            const modal = document.getElementById("confirmModal");
+            document.getElementById("modalTitle").textContent = "Đặt lại toàn bộ tiến độ?";
+            document.getElementById("modalMessage").textContent = "Tất cả lịch sử câu trả lời đúng/sai đã lưu sẽ bị xóa. Bạn có chắc chắn không?";
+            modal.classList.add("open");
+
+            document.getElementById("modalConfirmBtn").onclick = () => {
+                appState.progress = {};
+                saveState();
+                modal.classList.remove("open");
+                renderSidebar();
+                renderMainContent();
+            };
+
+            document.getElementById("modalCancelBtn").onclick = () => {
+                modal.classList.remove("open");
+            };
+        }
+
+        /**
+         * 8. KHỞI CHẠY ỨNG DỤNG
+         */
+        window.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            renderSidebar();
+            setupNavigationEvents();
+            renderMainContent();
+        });
+    </script>
+</body>
+</html>
